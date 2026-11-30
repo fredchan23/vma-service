@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Motion Analytics: test reports</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .meta { color: #666; font-size: 0.9rem; margin-top: 0; }
+  @media (prefers-color-scheme: dark) { .meta { color: #aaa; } }
+  ul { padding-left: 1.2rem; }
+  li { margin: 0.6rem 0; }
+  .note { font-size: 0.9rem; opacity: 0.8; display: block; }
+</style>
+</head>
+<body>
+<h1>Video Motion Analytics: test reports</h1>
+<p class="meta">
+  Commit <a href="https://github.com/fredchan23/vma-service/commit/__SHA__">__SHORT_SHA__</a>,
+  built __DATE__ UTC ·
+  <a href="__RUN_URL__">CI run</a> ·
+  <a href="https://github.com/fredchan23/vma-service">repository</a>
+</p>
+
+<ul>
+  <li>
+    <a href="report.html">Fast suite report</a>
+    <span class="note">Unit, API and SQL tests, grouped by requirement ID. Generated with pytest-html.</span>
+  </li>
+  <li>
+    <a href="coverage/index.html">Detector coverage (line and branch)</a>
+    <span class="note">White-box coverage of the pure detector, presets and video reader.</span>
+  </li>
+  <li>
+    <a href="fault/fault-report.html">Fault-injection report</a>
+    <span class="note">Tests that kill containers and check recovery.</span>
+  </li>
+  <li>
+    <a href="compose.log">Service logs from the fast run</a>
+    <span class="note">JSON log lines from all three containers.</span>
+  </li>
+</ul>
+</body>
+</html>

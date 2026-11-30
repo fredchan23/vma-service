@@ -96,6 +96,47 @@ jobs:
         if: always()
         run: bash scripts/down.sh
 
+  # Publish the latest report to GitHub Pages after a push to main, even if tests failed:
+  # a red report is more useful than a stale green one.
+  pages:
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [lint, fast, fault, ground-truth]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: report-fast
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: report-fault
+          path: site/fault
+      - name: Build landing page
+        run: |
+          sed -e "s|__SHA__|${GITHUB_SHA}|g" \
+              -e "s|__SHORT_SHA__|${GITHUB_SHA::7}|g" \
+              -e "s|__DATE__|$(date -u '+%Y-%m-%d %H:%M')|g" \
+              -e "s|__RUN_URL__|${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}|g" \
+              docs/pages-index.html > site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
   # Slice 0 reliability gate: the kill probe must pass on 10 of 10 fresh runners before any
   # further fault tests are written. Manual only (Actions > CI > Run workflow > reliability).
   probe-repeat:

@@ -31,7 +31,11 @@ ensure_stack() {
 html() { echo --html="reports/$1" --self-contained-html; }
 
 run_unit()  { "$PY" -m pytest tests/unit $(html unit-report.html) "$@"; }
-run_fast()  { ensure_stack; "$PY" -m pytest tests -m "not fault and not ui and not perf" $(html report.html) "$@"; }
+# Coverage covers the pure analytics modules that unit tests exercise in-process; the API and
+# SQL tests drive containers, so they cannot contribute line coverage.
+COV=(--cov=app.detector --cov=app.presets --cov=app.video --cov-branch
+     --cov-report=html:reports/coverage --cov-report=term)
+run_fast()  { ensure_stack; "$PY" -m pytest tests -m "not fault and not ui and not perf" "${COV[@]}" $(html report.html) "$@"; }
 run_fault() { ensure_stack; "$PY" -m pytest tests -m fault $(html fault-report.html) "$@"; }
 
 case "$mode" in

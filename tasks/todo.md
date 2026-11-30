@@ -162,7 +162,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_happy_path.py tests/sql -m "not fault"`.
   - Deps: 2.4. Files: `tests/api/test_happy_path.py`, `tests/sql/test_three_way.py`, `tests/conftest.py` (update).
 
-- [ ] **2.6 Report publishing to GitHub Pages** (scope S, needs your approval to enable Pages)
+- [x] **2.6 Report publishing to GitHub Pages** (scope S, needs your approval to enable Pages)
+  - Done notes: Pages enabled in workflow mode with your approval. New `pages` job (push to main only, runs even if tests failed, so a red report is not hidden) downloads the fast and fault artifacts and deploys them with a landing page (`docs/pages-index.html`, filled with commit, date and run link). `test.sh fast` now writes branch coverage for the detector, presets and video reader to `reports/coverage` (98% total; API and SQL tests drive containers so they add none). README has the CI badge and a link to the report.
   - Description: CI uploads `reports/` and deploys the pytest-html report and coverage to GitHub Pages.
   - Acceptance: report URL reachable in two clicks from the README stub; badge shows build status.
   - Verify: open the Pages URL after a push to main.
