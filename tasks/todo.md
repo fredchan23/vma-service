@@ -199,7 +199,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_truncated.py tests/sql/test_no_partial_events.py`.
   - Deps: 3.1, 2.3. Files: `app/runner.py`, `tests/api/test_truncated.py`, `tests/sql/test_no_partial_events.py`.
 
-- [ ] **3.4 Event store retries (REQ-ERR-07)** (scope S)
+- [x] **3.4 Event store retries (REQ-ERR-07)** (scope S)
+  - Done notes: `store_client.post_events` retries on connection errors, timeouts and 5xx with delays base, 2 x base, 4 x base (defaults 3 retries from `STORE_RETRIES`, base 1 s from `STORE_BACKOFF_BASE_S`, so 1, 2, 4 s and 4 attempts); `send` and `sleep` are injectable so 26 unit tests check the exact schedule instantly. Two decisions not in the spec: a 4xx from the store is not retried and fails the job as `STORE_REJECTED` (a contract bug, not an outage), and every retry resends the same event ids (idempotent by REQ-STORE-02). Every failed attempt is logged with the job id. Three fault-marked API tests stop the real event store and recreate analytics with a tiny backoff: retries exhausted ends `failed`/`STORE_UNAVAILABLE` with no events; the service recovers afterwards; and when the store comes back mid-retry the job ends `done` with the events stored exactly once. They take about 70 s (container recreates) so they run in the fault job, not the fast suite. Fast suite: 1076 passed.
   - Description: Store client retries 3 times with 1 s, 2 s, 4 s (configurable through `STORE_RETRIES`, `STORE_BACKOFF_BASE_S`), then job `failed`, `STORE_UNAVAILABLE`.
   - Acceptance: unit test checks the schedule is 1, 2, 4 by default; API test with a tiny backoff ends `failed` with the right code.
   - Verify: `pytest tests/unit/test_store_client.py tests/api/test_store_unavailable.py`.

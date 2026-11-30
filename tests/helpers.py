@@ -1,5 +1,6 @@
 """Plain helpers shared by tests (import with `from helpers import ...`)."""
 
+import os
 import subprocess
 import time
 from collections.abc import Callable
@@ -36,8 +37,14 @@ def wait_until[T](
         time.sleep(interval_s)
 
 
-def compose(*args: str, timeout_s: float = 120.0) -> subprocess.CompletedProcess[str]:
-    """Run `docker compose -f sut/docker-compose.yml <args>` from the repo root."""
+def compose(
+    *args: str, timeout_s: float = 120.0, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run `docker compose -f sut/docker-compose.yml <args>` from the repo root.
+
+    `env` adds environment variables, which the compose file passes through to the containers
+    (for example STORE_RETRIES); it applies to this one command.
+    """
     return subprocess.run(
         ["docker", "compose", "-f", COMPOSE_FILE, *args],
         cwd=REPO_ROOT,
@@ -45,6 +52,7 @@ def compose(*args: str, timeout_s: float = 120.0) -> subprocess.CompletedProcess
         capture_output=True,
         text=True,
         timeout=timeout_s,
+        env={**os.environ, **(env or {})},
     )
 
 

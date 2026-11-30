@@ -1,7 +1,6 @@
 """Analytics service settings. Everything comes from environment variables (REQ-OPS-02).
 
-Only the settings used so far are defined; the rest (retry values, FAULTS)
-arrive with the tasks that use them.
+Only the settings used so far are defined; FAULTS arrives with the task that uses it.
 """
 
 import os
@@ -20,6 +19,8 @@ class Settings:
     per_frame_delay_ms: int = 0
     max_concurrent_jobs: int = 4
     max_upload_mb: int = 50
+    store_retries: int = 3
+    store_backoff_base_s: float = 1.0
 
     @property
     def max_upload_bytes(self) -> int:
@@ -41,4 +42,6 @@ def get_settings() -> Settings:
         per_frame_delay_ms=int(os.environ.get("PER_FRAME_DELAY_MS", "0")),
         max_concurrent_jobs=int(os.environ.get("MAX_CONCURRENT_JOBS", "4")),
         max_upload_mb=int(os.environ.get("MAX_UPLOAD_MB", "50")),
+        store_retries=int(os.environ.get("STORE_RETRIES", "3")),
+        store_backoff_base_s=float(os.environ.get("STORE_BACKOFF_BASE_S", "1")),
     )

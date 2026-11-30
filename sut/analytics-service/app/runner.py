@@ -123,4 +123,6 @@ def _process(job_id: UUID, path: Path, sensitivity: str) -> int:
             store_client.post_events(job_id, payload)
         except store_client.StoreUnavailable as exc:
             raise JobFailure("STORE_UNAVAILABLE", str(exc)) from exc
+        except store_client.StoreRejected as exc:
+            raise JobFailure("STORE_REJECTED", str(exc)) from exc
     return frames_read
