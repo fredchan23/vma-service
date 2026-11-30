@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 import psycopg
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 
-from app import jobs_repo
+from app import jobs_repo, runner
 from app.errors import error_response
 from app.models import SENSITIVITIES, JobCreated, JobStatus
 from app.settings import get_settings
@@ -86,6 +86,7 @@ def create_job(
         "job queued",
         extra={"job_id": str(job_id), "upload_name": filename, "sensitivity": chosen},
     )
+    runner.submit(job_id, path, chosen)
     return JobCreated(job_id=job_id, status="queued")
 
 

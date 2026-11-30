@@ -1,7 +1,7 @@
 """Analytics service settings. Everything comes from environment variables (REQ-OPS-02).
 
-Only the settings used so far are defined; the rest (STORE_URL, MAX_UPLOAD_MB,
-PER_FRAME_DELAY_MS, MAX_CONCURRENT_JOBS, retry values, FAULTS) arrive with the tasks that use them.
+Only the settings used so far are defined; the rest (MAX_UPLOAD_MB, retry values, FAULTS)
+arrive with the tasks that use them.
 """
 
 import os
@@ -12,9 +12,13 @@ from functools import lru_cache
 @dataclass(frozen=True)
 class Settings:
     database_url: str
+    store_url: str = "http://event-store:8001"
     log_level: str = "INFO"
     db_connect_timeout_s: int = 2
+    store_timeout_s: float = 5.0
     upload_dir: str = "/tmp/vma-uploads"  # noqa: S108 - container-local scratch space
+    per_frame_delay_ms: int = 0
+    max_concurrent_jobs: int = 4
 
 
 @lru_cache
@@ -23,7 +27,11 @@ def get_settings() -> Settings:
     # startup, not run against a guessed database.
     return Settings(
         database_url=os.environ["DATABASE_URL"],
+        store_url=os.environ.get("STORE_URL", "http://event-store:8001").rstrip("/"),
         log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
         db_connect_timeout_s=int(os.environ.get("DB_CONNECT_TIMEOUT_S", "2")),
+        store_timeout_s=float(os.environ.get("STORE_TIMEOUT_S", "5")),
         upload_dir=os.environ.get("UPLOAD_DIR", "/tmp/vma-uploads"),  # noqa: S108
+        per_frame_delay_ms=int(os.environ.get("PER_FRAME_DELAY_MS", "0")),
+        max_concurrent_jobs=int(os.environ.get("MAX_CONCURRENT_JOBS", "4")),
     )

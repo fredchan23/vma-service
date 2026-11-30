@@ -51,8 +51,26 @@ def compose(*args: str, timeout_s: float = 120.0) -> subprocess.CompletedProcess
 CLIPS_DIR = REPO_ROOT / "tests" / "data" / "clips"
 
 
-def upload(client, clip: str = "single_box__mjpeg.avi", sensitivity: str | None = None, **kw):
-    """POST a committed clip to /v1/jobs; returns the httpx response."""
+def upload(
+    client,
+    clip: str = "single_box__mjpeg.avi",
+    sensitivity: str | None = None,
+    *,
+    content: bytes | None = None,
+    **kw,
+):
+    """POST a committed clip (or `content` sent under the clip's name) to /v1/jobs."""
     data = {} if sensitivity is None else {"sensitivity": sensitivity}
-    files = {"file": (clip, (CLIPS_DIR / clip).read_bytes(), "application/octet-stream")}
+    body = (CLIPS_DIR / clip).read_bytes() if content is None else content
+    files = {"file": (clip, body, "application/octet-stream")}
     return client.post("/v1/jobs", files=files, data=data, **kw)
+
+
+def wait_for_job(client, job_id: str, *, timeout_s: float = 30.0) -> dict:
+    """Poll a job until it is done or failed; returns the final status body."""
+
+    def finished():
+        body = client.get(f"/v1/jobs/{job_id}").json()
+        return body if body["status"] in ("done", "failed") else None
+
+    return wait_until(finished, timeout_s=timeout_s, description=f"job {job_id} to finish")

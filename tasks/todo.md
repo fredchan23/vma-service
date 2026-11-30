@@ -141,7 +141,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_jobs.py`.
   - Deps: 0.4. Files: `sut/analytics-service/app/routes.py`, `app/jobs_repo.py`, `app/errors.py`, `app/models.py`, `tests/api/test_jobs.py`.
 
-- [ ] **2.3 Job runner** (scope M)
+- [x] **2.3 Job runner** (scope M)
+  - Done notes: `ThreadPoolExecutor(MAX_CONCURRENT_JOBS)`, so extra jobs wait `queued`; compose passes `PER_FRAME_DELAY_MS` and `MAX_CONCURRENT_JOBS` through (defaults 0 and 4), but no test exercises them yet (Slice 3 concurrency tests). Progress is written every frame when there is a delay, otherwise every 25 frames. The temp upload is deleted when the job ends. Truncated clips fail with `DECODE_ERROR` and post nothing. Store retries are not implemented: one failed post ends the job `STORE_UNAVAILABLE`; REQ-ERR-07 retries come test-first in Slice 3. Analytics now waits for the event store at startup.
   - Description: Background task runs reader plus detector, honours `PER_FRAME_DELAY_MS`, updates `frames_processed`, limits concurrency with `MAX_CONCURRENT_JOBS` (default 4, extras stay `queued`), generates `event_id`s, posts one batch to the event store, marks `done`.
   - Acceptance: a valid clip ends `done`; `fps`, `width`, `height` stored; no events if the job fails; log lines carry `job_id`.
   - Verify: `pytest tests/api/test_runner.py` using exact-tier clips.

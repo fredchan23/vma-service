@@ -42,3 +42,42 @@ def get_job(job_id: UUID) -> JobStatus | None:
         width=row[6],
         height=row[7],
     )
+
+
+def mark_processing(job_id: UUID) -> None:
+    with _connect() as conn:
+        conn.execute("UPDATE analytics.jobs SET status = 'processing' WHERE id = %s", (job_id,))
+
+
+def set_media_info(job_id: UUID, fps: float, width: int, height: int) -> None:
+    with _connect() as conn:
+        conn.execute(
+            "UPDATE analytics.jobs SET fps = %s, width = %s, height = %s WHERE id = %s",
+            (fps, width, height, job_id),
+        )
+
+
+def update_progress(job_id: UUID, frames_processed: int) -> None:
+    with _connect() as conn:
+        conn.execute(
+            "UPDATE analytics.jobs SET frames_processed = %s WHERE id = %s",
+            (frames_processed, job_id),
+        )
+
+
+def mark_done(job_id: UUID, frames_processed: int) -> None:
+    with _connect() as conn:
+        conn.execute(
+            "UPDATE analytics.jobs SET status = 'done', frames_processed = %s, "
+            "finished_at = now() WHERE id = %s",
+            (frames_processed, job_id),
+        )
+
+
+def mark_failed(job_id: UUID, failure_code: str) -> None:
+    with _connect() as conn:
+        conn.execute(
+            "UPDATE analytics.jobs SET status = 'failed', failure_code = %s, "
+            "finished_at = now() WHERE id = %s",
+            (failure_code, job_id),
+        )
