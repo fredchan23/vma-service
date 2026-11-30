@@ -7,6 +7,7 @@ the box geometry, not predicted here.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -32,9 +33,13 @@ def parse_fps(value: int | float | str) -> Fraction:
 
 
 def frame_to_ms(frame: int, fps: Fraction) -> int:
-    """floor(frame * 1000 / fps + 0.5) in exact arithmetic (REQ-DET-07)."""
-    exact = Fraction(frame * 1000) / fps + Fraction(1, 2)
-    return exact.numerator // exact.denominator
+    """floor(frame * 1000 / fps + 0.5) with fps as OpenCV reports it (REQ-DET-07).
+
+    OpenCV hands back a double, so the oracle converts to float too. Exact fractions would
+    differ at ties: at 24000/1001 fps frame 12 is exactly 500.5 ms (exact: 501), but the double
+    for that rate gives 500.49999999999994 (float: 500).
+    """
+    return math.floor(frame * 1000 / float(fps) + 0.5)
 
 
 def motion_frames(segments: list[dict], frames: int) -> set[int]:
@@ -110,7 +115,10 @@ def geometry_problems(clip: dict) -> list[str]:
         if BOX_X0 + box["speed"] * steps + box["w"] > clip["width"]:
             problems.append(f"box leaves frame in segment {seg['first']}..{seg['last']}")
         smallest = changed_area(seg, box)
-        largest = (box["w"] + 2 * DILATION_ALLOWANCE) * (box["h"] + 2 * DILATION_ALLOWANCE)
+        grown_w = box["w"] + 2 * DILATION_ALLOWANCE
+        if seg.get("moving", True) and seg["first"] != seg["last"] and box["speed"] <= grown_w:
+            grown_w += box["speed"]  # old and new positions touch after dilation: one big blob
+        largest = grown_w * (box["h"] + 2 * DILATION_ALLOWANCE)
         for name, min_area in MIN_AREA.items():
             if name in clip.get("detectable", SENSITIVITIES):
                 if smallest < min_area:

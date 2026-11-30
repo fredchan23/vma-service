@@ -95,7 +95,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/unit/test_detector_core.py`.
   - Deps: 0.6. Files: `sut/analytics-service/app/detector.py`, `app/presets.py`, `tests/unit/test_detector_core.py`.
 
-- [ ] **1.5 Detector segments, merge, bbox, timestamps** (scope S)
+- [x] **1.5 Detector segments, merge, bbox, timestamps** (scope S)
+  - Done notes: added `Event`, `build_events`, `detect`, `union_bbox` and `frame_to_ms` to `detector.py` (100% line and branch coverage; 160 unit tests pass). `detect()` on every rendered clip at all three sensitivities matches the oracle, so frames and ms agree for all 39 cases. Two findings. (1) Tie rounding: at 24000/1001 fps frame 12 is exactly 500.5 ms, but the double OpenCV reports gives 500.49999999999994, so REQ-DET-07 as written yields 500, not 501. The oracle now uses the float too and a test documents it; worth an entry in the spec's open questions. (2) The high-only clip was wrong: its box moved exactly its own width, so old and new positions merged into one blob over the medium min area. It is now speed 24 over 12 frames; `geometry_problems` also checks for touching blobs. Clips and `expected.json` regenerated (only that clip changed); `--check` passes.
   - Description: Build segments from motion flags, merge when `next.start - prev.end - 1 <= 4`, compute union bbox (REQ-DET-06) and `start_ms`/`end_ms` with `floor(frame * 1000 / fps + 0.5)`.
   - Acceptance: REQ-DET-04..07 unit tests pass; one-frame segment valid; frame timestamps not durations.
   - Verify: `pytest tests/unit/test_detector_segments.py --cov=sut/analytics-service/app/detector --cov-branch`.

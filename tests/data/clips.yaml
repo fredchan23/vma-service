@@ -85,8 +85,8 @@ clips:
     height: 240
     fps: 25
     frames: 60
-    segments: [{first: 10, last: 29}]
-    box: {w: 12, h: 30, speed: 12}
+    segments: [{first: 10, last: 21}]
+    box: {w: 12, h: 30, speed: 24}
     detectable: [high]
 
   - id: odd_resolution

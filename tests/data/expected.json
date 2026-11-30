@@ -67,8 +67,8 @@
     "events": {
       "high": [
         {
-          "end_frame": 30,
-          "end_ms": 1200,
+          "end_frame": 22,
+          "end_ms": 880,
           "start_frame": 10,
           "start_ms": 400
         }
