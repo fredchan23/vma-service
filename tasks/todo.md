@@ -88,7 +88,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `bash scripts/gen-clips.sh` is repeatable; `gen-clips.sh --check` passes on a second run.
   - Deps: 1.1, 1.2. Files: `tests/data/generate_clips.py`, `tests/data/expected.json`, `tests/data/manifest.json`, `scripts/gen-clips.sh` (update).
 
-- [ ] **1.4 Detector core (motion frames)** (scope S)
+- [x] **1.4 Detector core (motion frames)** (scope S)
+  - Done notes: `motion_frames()` yields a `FrameMotion(index, boxes)` per frame (boxes feed the union bbox in 1.5). Fixed internals: blur 5x5, dilate 3x3 x 2, external contours, and `cv2.contourArea` against min area (a filled w x h rectangle has area (w-1)(h-1)); a difference equal to the threshold is not motion. These choices are not pinned by the spec, so 1.7 may revisit them. Contour areas are never summed. 22 tests, detector at 100% line and branch coverage. `numpy.random` is blocked by this host's application-control policy, so test noise is built from integer arithmetic.
   - Description: Pure `detector.py` function that turns frames into motion flags: grayscale, blur, absolute difference, threshold, dilate, contours, min area; sensitivity presets in `presets.py`. Frame 0 is never motion.
   - Acceptance: REQ-DET-01/02/03 unit tests on NumPy frames pass, including threshold and min-area boundaries.
   - Verify: `pytest tests/unit/test_detector_core.py`.
