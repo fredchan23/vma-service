@@ -1,4 +1,308 @@
 {
+  "bad_inputs": {
+    "corrupt_header.avi": {
+      "bytes": 68926,
+      "kind": "invalid",
+      "measured": {
+        "container": "unknown",
+        "fourcc": "MJPG",
+        "fps": 25.0,
+        "frame_count": -192153584101141,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "first 64 bytes (the RIFF header) zeroed; OpenCV still opens it but reports a nonsense frame count",
+      "sha256": "433716310d42b4958ba72e0887fc9c68d90169b371d7087f4d9e4865725a777a"
+    },
+    "corrupt_header.mp4": {
+      "bytes": 5035,
+      "kind": "invalid",
+      "measured": {
+        "container": "unknown",
+        "opens": false
+      },
+      "note": "first 64 bytes (the ftyp box) zeroed",
+      "sha256": "0b602a1661e9e489a0a5115dfa9be494dd839c8f93a02636475e70a895193e5c"
+    },
+    "corrupt_moov.mp4": {
+      "bytes": 5035,
+      "kind": "invalid",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 0,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "valid ftyp, but the trailing moov box is zeroed; OpenCV opens it, claims 60 frames and decodes none",
+      "sha256": "64044582e12b5a2ac978ac0cd2b3fc7dd0ac84fdc4f37c5eb95263f5f4b85a7f"
+    },
+    "empty.mp4": {
+      "bytes": 0,
+      "kind": "empty",
+      "measured": {
+        "container": "unknown",
+        "opens": false
+      },
+      "note": "zero bytes",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "not_a_video.mp4": {
+      "bytes": 4000,
+      "kind": "not_a_video",
+      "measured": {
+        "container": "unknown",
+        "opens": false
+      },
+      "note": "plain text with a video extension",
+      "sha256": "dcfebf5c2c6c15b656b3d68d4efdde40b50c88a2295a47bb70e200618e11f622"
+    },
+    "ok_1920x1080.mp4": {
+      "bytes": 2235,
+      "kind": "ok_boundary",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 3,
+        "frames_read": 3,
+        "height": 1080,
+        "opens": true,
+        "width": 1920
+      },
+      "note": "exactly 1920x1080",
+      "sha256": "6add2e6eec2727d85a068903e525261bbc4bf6e4b844852f626324309aec6294"
+    },
+    "ok_60s.avi": {
+      "bytes": 68926,
+      "kind": "ok_boundary",
+      "measured": {
+        "container": "avi",
+        "fourcc": "MJPG",
+        "fps": 1.0,
+        "frame_count": 60,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "60 frames at 1 fps = exactly 60 s",
+      "sha256": "381b818e0d4ed3bfffb80bc40b51324e103a1433b75426154d67e0d05c382324"
+    },
+    "ok_portrait_1080x1920.mp4": {
+      "bytes": 2328,
+      "kind": "ok_boundary",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 3,
+        "frames_read": 3,
+        "height": 1920,
+        "opens": true,
+        "width": 1080
+      },
+      "note": "portrait, long side 1920 short side 1080",
+      "sha256": "8a3401e374554c4369dadbe1643b4833b3885ca728a7c195e899cdaeb5969852"
+    },
+    "over_2560x1440.mp4": {
+      "bytes": 2562,
+      "kind": "over_limit",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 3,
+        "frames_read": 3,
+        "height": 1440,
+        "opens": true,
+        "width": 2560
+      },
+      "note": "2560x1440, above 1080p",
+      "sha256": "6acbde07fd410ebab83cc28df3f52c385ab06b333e1a6263d10858f2a2263d77"
+    },
+    "over_60_5s.avi": {
+      "bytes": 134182,
+      "kind": "over_limit",
+      "measured": {
+        "container": "avi",
+        "fourcc": "MJPG",
+        "fps": 2.0,
+        "frame_count": 121,
+        "frames_read": 121,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "121 frames at 2 fps = 60.5 s",
+      "sha256": "c7b01e769da967d215c82b55ce85176d8da5b98cdbfd5d80a834d0a5ab2e2b34"
+    },
+    "over_61s.avi": {
+      "bytes": 70116,
+      "kind": "over_limit",
+      "measured": {
+        "container": "avi",
+        "fourcc": "MJPG",
+        "fps": 1.0,
+        "frame_count": 61,
+        "frames_read": 61,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "61 frames at 1 fps = 61 s",
+      "sha256": "8c3e09c34c181bed02fae365164f0a9fbddce4bd423ebff3ae2bbde1edb6fd85"
+    },
+    "over_height_1920x1082.mp4": {
+      "bytes": 2240,
+      "kind": "over_limit",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 3,
+        "frames_read": 3,
+        "height": 1082,
+        "opens": true,
+        "width": 1920
+      },
+      "note": "short side 1082 exceeds 1080",
+      "sha256": "f892a153b062fe311b5ab4ed7a749370847f03c2df37238a8465bace553d8416"
+    },
+    "over_width_1922x1080.mp4": {
+      "bytes": 2243,
+      "kind": "over_limit",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 3,
+        "frames_read": 3,
+        "height": 1080,
+        "opens": true,
+        "width": 1922
+      },
+      "note": "long side 1922 exceeds 1920",
+      "sha256": "d12a177157b82e2d942062f9b8b8cf163d9f8f1b6e9aa1fcb2bc82cbeb091fb8"
+    },
+    "truncated.avi": {
+      "bytes": 34463,
+      "kind": "truncated",
+      "measured": {
+        "container": "avi",
+        "fourcc": "MJPG",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 28,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "valid header, file cut at 50 percent",
+      "sha256": "6bac91bd08772a151e2d73910c97b47126b7cda4c9eb94dc4e2964d76d0d333d"
+    },
+    "truncated.mp4": {
+      "bytes": 2517,
+      "kind": "truncated",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 2,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "moov first (faststart), file cut at 50 percent",
+      "sha256": "c1b9e2ebe9d9d77bd9917e3b8192de7cb7b0395df3bef921090a607517a681b6"
+    },
+    "unsupported_h264.avi": {
+      "bytes": 10662,
+      "kind": "unsupported",
+      "measured": {
+        "container": "avi",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "AVI container, H.264 codec",
+      "sha256": "e08aeba5d7b4f0052a00af4f8d40ee12747c38b219a6d631b280dbe13a22fc96"
+    },
+    "unsupported_h264.mkv": {
+      "bytes": 4408,
+      "kind": "unsupported",
+      "measured": {
+        "container": "matroska",
+        "fourcc": "h264",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "Matroska container, H.264 codec",
+      "sha256": "3a7b42d05aacaebb6b435492c34e3afc2f18d62e336bd3986af8276ab80c7c84"
+    },
+    "unsupported_mjpeg.mp4": {
+      "bytes": 62841,
+      "kind": "unsupported",
+      "measured": {
+        "container": "mp4",
+        "fourcc": "MJPG",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "MP4 container, MJPEG codec",
+      "sha256": "44b47affceb19d10fe4ccb9e9cafa68b43a19e4f0c8806082ab07d6d7a076ba8"
+    },
+    "unsupported_mpeg4.avi": {
+      "bytes": 18924,
+      "kind": "unsupported",
+      "measured": {
+        "container": "avi",
+        "fourcc": "FMP4",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "AVI container, MPEG-4 part 2 codec",
+      "sha256": "4dbdccfc65b4a944c1f8ee55ce5c4576d9ea90d3da0803b7d06e1846221260bd"
+    },
+    "unsupported_vp9.webm": {
+      "bytes": 1954,
+      "kind": "unsupported",
+      "measured": {
+        "container": "matroska",
+        "fourcc": "VP90",
+        "fps": 25.0,
+        "frame_count": 60,
+        "frames_read": 60,
+        "height": 240,
+        "opens": true,
+        "width": 320
+      },
+      "note": "WebM container, VP9 codec",
+      "sha256": "92c0978d843a893a0a60e45f8cba825f06123582c67265df616276c1e076bb7a"
+    }
+  },
   "clips": {
     "box_at_frame_0__h264-crf23.mp4": {
       "bytes": 4371,

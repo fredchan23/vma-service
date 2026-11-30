@@ -31,6 +31,7 @@ import expected  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent
 CLIPS_DIR = DATA_DIR / "clips"
+BAD_DIR = DATA_DIR / "bad"
 BACKGROUND = 30
 BOX_COLOUR = 255
 
@@ -208,8 +209,14 @@ def main() -> int:
     expected_json = dump(build_expected(clips))
     (DATA_DIR / "expected.json").write_text(expected_json, encoding="utf-8", newline="\n")
     manifest = generate(CLIPS_DIR, clips)
+    import generate_bad_inputs  # imported late: it imports this module
+
+    manifest["bad_inputs"] = generate_bad_inputs.generate(BAD_DIR)
     (DATA_DIR / "manifest.json").write_text(dump(manifest), encoding="utf-8", newline="\n")
-    print(f"wrote {len(manifest['clips'])} clip entries to {CLIPS_DIR}")
+    print(
+        f"wrote {len(manifest['clips'])} clip entries to {CLIPS_DIR} "
+        f"and {len(manifest['bad_inputs'])} bad inputs to {BAD_DIR}"
+    )
     return 0
 
 

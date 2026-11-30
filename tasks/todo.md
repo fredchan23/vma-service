@@ -178,7 +178,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 3: Error table and boundaries
 
-- [ ] **3.1 Bad-input clip generator** (scope S)
+- [x] **3.1 Bad-input clip generator** (scope S)
+  - Done notes: 20 committed files in `tests/data/bad/` (about 400 KB), each with a documented kind and measured properties in `manifest.json` under `bad_inputs`; generation fails if OpenCV's measurement contradicts the kind. `gen-clips.sh` now rebuilds them too (the old clips are byte-identical). Findings that shape 3.2: OpenCV still opens an AVI whose RIFF header is zeroed (frame count reads as -192153584101141) and an MP4 whose moov box is zeroed (claims 60 frames, decodes none), so the upload probe must sniff the container from magic bytes and decode the first frame, not just call isOpened. Container plus OpenCV fourcc separate the cases cleanly: supported is (mp4, h264) and (avi, MJPG). Deviation: the oversized file is not committed (it would bloat the repo); tests build it in memory. Limits modelled as long side <= 1920 and short side <= 1080 (so portrait 1080x1920 is accepted) and duration <= 60 s by frame_count / fps; boundary files sit exactly on each. Tests: `tests/unit/test_bad_inputs.py` (73 tests), host and container measurements agree.
   - Description: In `test-tools`, generate zero-byte, not-a-video text, corrupt-header, truncated MP4 and AVI (valid header, broken tail), unsupported codec/container, oversized (above `MAX_UPLOAD_MB`), over 1080p, and over 60 s files.
   - Acceptance: each file exists with documented properties; truncated files open with a valid header but short frame count.
   - Verify: `bash scripts/gen-clips.sh` regenerates them; `--check` passes.
