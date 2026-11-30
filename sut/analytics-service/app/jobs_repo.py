@@ -81,3 +81,17 @@ def mark_failed(job_id: UUID, failure_code: str) -> None:
             "finished_at = now() WHERE id = %s",
             (failure_code, job_id),
         )
+
+
+def sweep_interrupted() -> int:
+    """Fail every job left `processing` by a previous run; returns how many (REQ-ERR-08).
+
+    Only `processing` is swept: a job in that state was running in a process that no longer
+    exists. Finished jobs are never touched, so the sweep is safe to repeat.
+    """
+    with _connect() as conn:
+        cursor = conn.execute(
+            "UPDATE analytics.jobs SET status = 'failed', failure_code = 'INTERRUPTED', "
+            "finished_at = now() WHERE status = 'processing'"
+        )
+        return cursor.rowcount

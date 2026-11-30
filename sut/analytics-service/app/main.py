@@ -1,12 +1,14 @@
 """Analytics service (public entry point): job upload, status and results."""
 
 import logging
+from contextlib import asynccontextmanager
 
 import cv2
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app import jobs_repo
 from app.errors import install_error_handlers
 from app.logging import setup_logging
 from app.routes import router
@@ -24,7 +26,24 @@ log.info(
     extra={"opencv_version": cv2.__version__, "threads": cv2.getNumThreads()},
 )
 
-app = FastAPI(title="Analytics Service", version="0.2.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """On startup, fail jobs a previous run left `processing` (REQ-ERR-08).
+
+    If the database cannot be reached the service still starts, so /health can answer 503; the
+    interrupted jobs then wait for the next restart (REQ-ERR-09 accepts that).
+    """
+    try:
+        swept = jobs_repo.sweep_interrupted()
+    except psycopg.Error as exc:
+        log.warning("startup sweep skipped: database unreachable", extra={"error": str(exc)})
+    else:
+        log.info("startup sweep done", extra={"interrupted_jobs": swept})
+    yield
+
+
+app = FastAPI(title="Analytics Service", version="0.2.0", lifespan=lifespan)
 install_error_handlers(app)
 app.add_middleware(UploadLimitMiddleware, path="/v1/jobs")
 app.include_router(router)

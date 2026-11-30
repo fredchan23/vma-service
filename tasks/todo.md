@@ -206,7 +206,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/unit/test_store_client.py tests/api/test_store_unavailable.py`.
   - Deps: 2.3. Files: `app/store_client.py`, `tests/unit/test_store_client.py`, `tests/api/test_store_unavailable.py`.
 
-- [ ] **3.5 Startup sweep and health 503 (REQ-ERR-08, REQ-OPS-01)** (scope S)
+- [x] **3.5 Startup sweep and health 503 (REQ-ERR-08, REQ-OPS-01)** (scope S)
+  - Done notes: Startup sweep runs in the FastAPI lifespan (`jobs_repo.sweep_interrupted`): `processing` becomes `failed`/`INTERRUPTED` with a finish time; done, failed and queued rows are untouched and a repeat does not move the finish time. If the database is unreachable at startup the sweep is logged and skipped and the service still starts (so /health can answer 503; REQ-ERR-09 accepts that those jobs wait for the next restart). Tests: fault-marked restarts, including a real mid-job restart (PER_FRAME_DELAY_MS=200 recreate, restart at the half-way point: ends `INTERRUPTED`, fewer than 60 frames, no events), and health tests that start throwaway copies of each service image with an unusable DATABASE_URL (refused, wrong password, no such database, unresolvable host): all return 503 in the error format. Observation for you: a job still `queued` at restart is not swept (the spec only names `processing`), and its in-memory queue entry is lost, so it would stay `queued` forever; see the 3.6 note.
   - Description: On startup, jobs left in `processing` become `failed`/`INTERRUPTED`. `/health` returns 503 when the database is unreachable (both services).
   - Acceptance: seeded `processing` row is swept on restart; health returns 503 with DB down (verified in Slice 4 with a real kill; here with a bad `DATABASE_URL`).
   - Verify: `pytest tests/api/test_startup_sweep.py tests/api/test_health.py`.
