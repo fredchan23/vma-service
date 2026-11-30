@@ -102,7 +102,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/unit/test_detector_segments.py --cov=sut/analytics-service/app/detector --cov-branch`.
   - Deps: 1.4, 1.2. Files: `app/detector.py`, `tests/unit/test_detector_segments.py`.
 
-- [ ] **1.6 Video reader** (scope S)
+- [x] **1.6 Video reader** (scope S)
+  - Done notes: `VideoReader` (context manager) exposes `fps`, `width`, `height`, `frame_count` (header claim) and `frames_read` (actually decoded); the truncation decision (REQ-ERR-06) stays with the caller. Raises `VideoOpenError` for a missing, empty or non-video file, or fps/size of 0. 108 tests (all 48 non-raw clip files in the matrix, plus error cases) pass with none skipped on this machine; raw AVI tests skip where the files are not generated (they are gitignored). A mid-file-truncated MJPEG AVI opens, reports 60 frames and then yields fewer, so the frames_read check works for REQ-ERR-06; a truncated MP4 (moov atom at the end) has not been tried yet and belongs to the Slice 2 bad-input clips.
   - Description: Thin `video.py` that opens a file with OpenCV, exposes `fps`, `width`, `height`, expected frame count, and yields frames; sets `cv2.setNumThreads(1)`. No detection logic.
   - Acceptance: reads each supported clip; reports fps as OpenCV does; yields exactly the frames present.
   - Verify: `pytest tests/unit/test_video_reader.py -m clips`.
