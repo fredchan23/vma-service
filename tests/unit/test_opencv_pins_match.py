@@ -11,10 +11,10 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Add tests/tools/requirements.txt here in task 1.1, when that file is created.
 PIN_FILES = [
     "sut/analytics-service/requirements.txt",
     "tests/requirements.txt",
+    "tests/tools/requirements.txt",
 ]
 PINNED_PACKAGES = ("opencv-python-headless", "numpy")
 

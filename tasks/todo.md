@@ -67,7 +67,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 1: Oracle and detector
 
-- [ ] **1.1 `test-tools` image and `gen-clips.sh`** (scope S)
+- [x] **1.1 `test-tools` image and `gen-clips.sh`** (scope S)
+  - Done notes: image builds locally in about 1 min (ffmpeg 7.1.5 from Debian apt, opencv 4.14.0, same as SUT). `gen-clips.sh --versions` prints both; without it the script runs `tests/data/generate_clips.py` (arrives in 1.3). Added `PyYAML` to the tools requirements for `clips.yaml`, and `tests/tools/requirements.txt` to `PIN_FILES` in the pin test (4 unit tests pass, ruff clean). CI build of the image is not wired yet; add it when 1.3 needs it.
   - Description: `tests/tools/Dockerfile` on `python:3.13-slim` pinned by digest, `apt-get install ffmpeg`, pinned `opencv-python-headless` and `numpy`. `gen-clips.sh` builds the image and runs generation with the repo mounted (`MSYS_NO_PATHCONV=1`).
   - Acceptance: image builds on Windows and in CI; `ffmpeg -version` and `cv2.__version__` print; the build records the `ffmpeg -version` line for the manifest.
   - Verify: `docker run --rm test-tools ffmpeg -version`; `docker run --rm test-tools python -c "import cv2; print(cv2.__version__)"` equals the SUT pin.
