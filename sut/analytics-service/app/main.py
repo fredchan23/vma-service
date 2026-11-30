@@ -11,6 +11,7 @@ from app.errors import install_error_handlers
 from app.logging import setup_logging
 from app.routes import router
 from app.settings import get_settings
+from app.upload_limit import UploadLimitMiddleware
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -25,6 +26,7 @@ log.info(
 
 app = FastAPI(title="Analytics Service", version="0.2.0")
 install_error_handlers(app)
+app.add_middleware(UploadLimitMiddleware, path="/v1/jobs")
 app.include_router(router)
 
 

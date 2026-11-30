@@ -127,15 +127,15 @@ Validation order on `POST /v1/jobs`: sensitivity (422), then streamed size check
 | ID | Condition | Expected result |
 | --- | --- | --- |
 | REQ-ERR-01 | Zero-byte file | 400 `EMPTY_FILE`; no job created |
-| REQ-ERR-02 | Not a video, or corrupt header | 400 `INVALID_MEDIA`; no job created |
+| REQ-ERR-02 | Not a video, or corrupt header | 400 `INVALID_MEDIA`; no job created. Judged by content, not file name: the container is sniffed from its first bytes and the first frame must decode (OpenCV opens some corrupt files, so opening alone proves nothing). |
 | REQ-ERR-03 | Container or codec unsupported | 400 `UNSUPPORTED_FORMAT`; no job created |
-| REQ-ERR-04 | File larger than `MAX_UPLOAD_MB` (default 50) | 413 `FILE_TOO_LARGE`; enforced while streaming, no job created |
+| REQ-ERR-04 | File larger than `MAX_UPLOAD_MB` (default 50, read as MiB: 1024 * 1024 bytes) | 413 `FILE_TOO_LARGE`; enforced while streaming, no job created. A file of exactly the limit is accepted by this check. A body far beyond the limit is cut off early. |
 | REQ-ERR-05 | Invalid `sensitivity` or malformed job id | 422 |
 | REQ-ERR-06 | Truncated video (valid header, broken tail) | Job `failed`, `DECODE_ERROR`; no events stored. Detected by comparing `CAP_PROP_FRAME_COUNT` with frames actually read. |
 | REQ-ERR-07 | Event store unreachable | 3 retries (1 s, 2 s, 4 s, configurable), then job `failed`, `STORE_UNAVAILABLE` |
 | REQ-ERR-08 | Service restarts mid-job | On startup, jobs left in `processing` become `failed`, `INTERRUPTED` |
 | REQ-ERR-09 | Postgres down while a job runs | Status writes retry with backoff, then log `STATUS_WRITE_FAILED`. The job may remain `processing` until the next restart, when the startup sweep marks it `INTERRUPTED`. No periodic sweeper. |
-| REQ-ERR-10 | Clip exceeds 1080p or 60 s | 400 `UNSUPPORTED_FORMAT` (proposal; see open questions) |
+| REQ-ERR-10 | Clip exceeds 1080p or 60 s | 400 `UNSUPPORTED_FORMAT` (proposal; see open questions). "1080p" means long side <= 1920 and short side <= 1080 (so portrait 1080x1920 is accepted); duration is `frame_count / fps` and exactly 60 s is accepted. |
 
 ### Event store
 

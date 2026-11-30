@@ -1,7 +1,6 @@
 """Analytics service HTTP routes: job upload and status (REQ-API-01, 02)."""
 
 import logging
-import shutil
 from pathlib import Path, PurePath
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -13,6 +12,7 @@ from app import jobs_repo, runner, store_client
 from app.errors import error_response
 from app.models import SENSITIVITIES, EventPage, JobCreated, JobStatus
 from app.settings import get_settings
+from app.video import MediaRejected, probe_media
 
 log = logging.getLogger("analytics-service")
 router = APIRouter(prefix="/v1")
@@ -35,14 +35,31 @@ def safe_filename(name: str | None) -> str:
     return base[:MAX_FILENAME_LENGTH]
 
 
-def save_upload(file: UploadFile, job_id: UUID) -> Path:
-    """Stream the upload to a temp file in chunks; the whole clip is never held in memory."""
+class UploadTooLarge(Exception):
+    pass
+
+
+def save_upload(file: UploadFile, job_id: UUID) -> tuple[Path, int]:
+    """Stream the upload to a temp file in chunks, refusing it once it passes the size limit.
+
+    Returns the path and the number of bytes written. On UploadTooLarge nothing is left on disk.
+    """
+    limit = get_settings().max_upload_bytes
     directory = Path(get_settings().upload_dir)
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"{job_id}{Path(safe_filename(file.filename)).suffix.lower()[:10]}"
-    with target.open("wb") as out:
-        shutil.copyfileobj(file.file, out, length=1024 * 1024)
-    return target
+    written = 0
+    try:
+        with target.open("wb") as out:
+            while chunk := file.file.read(1024 * 1024):
+                written += len(chunk)
+                if written > limit:
+                    raise UploadTooLarge
+                out.write(chunk)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+    return target, written
 
 
 async def raw_sensitivity(request: Request) -> str | None:
@@ -76,7 +93,22 @@ def create_job(
         )
     job_id = uuid4()
     filename = safe_filename(file.filename)
-    path = save_upload(file, job_id)
+    try:
+        path, size = save_upload(file, job_id)
+    except UploadTooLarge:
+        return error_response(
+            413,
+            "FILE_TOO_LARGE",
+            f"The upload exceeds the limit of {get_settings().max_upload_mb} MB.",
+        )
+    if size == 0:
+        path.unlink(missing_ok=True)
+        return error_response(400, "EMPTY_FILE", "The uploaded file is empty.")
+    try:
+        probe_media(path)
+    except MediaRejected as rejected:
+        path.unlink(missing_ok=True)
+        return error_response(400, rejected.code, str(rejected))
     try:
         jobs_repo.create_job(job_id, filename, chosen)
     except psycopg.Error as exc:

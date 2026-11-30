@@ -1,6 +1,6 @@
 """Analytics service settings. Everything comes from environment variables (REQ-OPS-02).
 
-Only the settings used so far are defined; the rest (MAX_UPLOAD_MB, retry values, FAULTS)
+Only the settings used so far are defined; the rest (retry values, FAULTS)
 arrive with the tasks that use them.
 """
 
@@ -19,6 +19,12 @@ class Settings:
     upload_dir: str = "/tmp/vma-uploads"  # noqa: S108 - container-local scratch space
     per_frame_delay_ms: int = 0
     max_concurrent_jobs: int = 4
+    max_upload_mb: int = 50
+
+    @property
+    def max_upload_bytes(self) -> int:
+        """MAX_UPLOAD_MB read as MiB (1024 * 1024 bytes)."""
+        return self.max_upload_mb * 1024 * 1024
 
 
 @lru_cache
@@ -34,4 +40,5 @@ def get_settings() -> Settings:
         upload_dir=os.environ.get("UPLOAD_DIR", "/tmp/vma-uploads"),  # noqa: S108
         per_frame_delay_ms=int(os.environ.get("PER_FRAME_DELAY_MS", "0")),
         max_concurrent_jobs=int(os.environ.get("MAX_CONCURRENT_JOBS", "4")),
+        max_upload_mb=int(os.environ.get("MAX_UPLOAD_MB", "50")),
     )
