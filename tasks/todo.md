@@ -192,7 +192,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_upload_errors.py`.
   - Deps: 3.1, 2.2. Files: `app/routes.py`, `app/video.py`, `app/errors.py`, `tests/api/test_upload_errors.py`.
 
-- [ ] **3.3 Truncated video (REQ-ERR-06)** (scope S)
+- [x] **3.3 Truncated video (REQ-ERR-06)** (scope S)
+  - Done notes: The check (`frames_read < frame_count` raises `DECODE_ERROR` before anything is posted) already existed from 2.3, so these tests started green; a mutation check (check disabled) makes 9 tests fail and 4 error. The committed truncated AVI still contains motion before the cut (the detector finds an event in its readable frames), so a runner that leaked partial events would be caught; the truncated MP4 is cut after two frames and cannot show that. Also cuts of a clip at 30/50/70/90 percent. SQL invariant: no failed job created by the service has event rows. Test-fixture bug found and fixed on the way: rows seeded directly by the events tests (filename seed.avi) had status failed with no failure code, which the new global invariants flagged; seeds now carry a code and the invariants skip them. Note the DB does not enforce that failure_code is set exactly when status is failed (no CHECK constraint); that is an app-level rule only.
   - Description: Compare `CAP_PROP_FRAME_COUNT` with frames actually read; mismatch fails the job with `DECODE_ERROR` and stores no events.
   - Acceptance: truncated MP4 and AVI end `failed` with `DECODE_ERROR`; zero event rows.
   - Verify: `pytest tests/api/test_truncated.py tests/sql/test_no_partial_events.py`.

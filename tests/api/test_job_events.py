@@ -15,9 +15,9 @@ def make_job(db_url_for):
         job_id = str(uuid.uuid4())
         with psycopg.connect(db_url_for("analytics_rw", "analytics_rw_dev")) as conn:
             conn.execute(
-                "INSERT INTO analytics.jobs (id, filename, status, sensitivity) "
-                "VALUES (%s, 'seed.avi', %s, 'medium')",
-                (job_id, status),
+                "INSERT INTO analytics.jobs (id, filename, status, sensitivity, failure_code) "
+                "VALUES (%s, 'seed.avi', %s, 'medium', %s)",
+                (job_id, status, "SEEDED" if status == "failed" else None),
             )
         return job_id
 
