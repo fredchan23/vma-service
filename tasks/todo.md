@@ -50,16 +50,17 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_smoke.py` and `pytest tests/fault/test_probe.py -m fault`.
   - Deps: 0.6. Files: `tests/api/test_smoke.py`, `tests/fault/test_probe.py`.
 
-- [ ] **0.8 CI v1 and 10x reliability run** (scope S, needs your approval to push)
+- [x] **0.8 CI v1 and 10x reliability run** (scope S, needs your approval to push)
+  - Done notes: public repo https://github.com/fredchan23/vma-service created and pushed (commits use the GitHub noreply address). Push runs green (lint 7 s, fast 58 s, fault 58 s). Reliability run (workflow_dispatch, `reliability=true`): probe passed on 10 of 10 fresh runners, 2.4 to 3.0 s each. Cold `up.sh` on CI took 32 to 34 s. Actions bumped to checkout/setup-python/upload-artifact v7 to clear the Node 20 deprecation warning.
   - Description: `ci.yml` with jobs `lint`, `fast` (compose up --wait, smoke) and `fault` (probe). Create the public GitHub repository, push, and run the probe 10 times via a manual repeat to measure reliability.
   - Acceptance: CI green on push; 10 of 10 probe runs pass (otherwise root-cause before continuing); HTML report uploaded as an artifact.
   - Verify: Actions tab shows green; artifact downloads and opens.
   - Deps: 0.7. Files: `.github/workflows/ci.yml`.
 
 ### Checkpoint 0 (after 0.1 to 0.8)
-- [ ] `docker compose up --wait` is healthy in under 60 s locally and in CI
-- [ ] Smoke test and kill probe are green on CI, 10 of 10 repeats
-- [ ] `ruff check .` clean; scripts run in Git Bash and CI
+- [x] `docker compose up --wait` is healthy in under 60 s locally and in CI (7 s warm locally, 32 to 34 s cold on CI)
+- [x] Smoke test and kill probe are green on CI, 10 of 10 repeats
+- [x] `ruff check .` clean; scripts run in Git Bash and CI
 - [ ] Review with you before Slice 1
 
 ---
