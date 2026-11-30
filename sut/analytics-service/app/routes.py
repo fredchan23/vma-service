@@ -17,6 +17,10 @@ from app.video import MediaRejected, probe_media
 log = logging.getLogger("analytics-service")
 router = APIRouter(prefix="/v1")
 
+# Largest value Postgres accepts for OFFSET (bigint). Anything above it is a client error;
+# without this cap it reached the database and came back as a bogus 503.
+MAX_OFFSET = 2**63 - 1
+
 MAX_FILENAME_LENGTH = 255
 
 
@@ -138,7 +142,7 @@ def get_job(job_id: UUID):
 def get_job_events(
     job_id: UUID,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
-    offset: Annotated[int, Query(ge=0)] = 0,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
 ):
     """List a finished job's events ordered by start_frame."""
     try:

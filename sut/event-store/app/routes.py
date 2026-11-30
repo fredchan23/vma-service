@@ -16,6 +16,10 @@ from app.settings import get_settings
 log = logging.getLogger("event-store")
 router = APIRouter(prefix="/v1")
 
+# Largest value Postgres accepts for OFFSET (bigint). Anything above it is a client error;
+# without this cap it reached the database and came back as a bogus 503.
+MAX_OFFSET = 2**63 - 1
+
 
 def database_unavailable(exc: psycopg.Error, job_id: UUID, action: str) -> JSONResponse:
     log.error(
@@ -47,7 +51,7 @@ def post_events(batch: EventBatch):
 def get_events(
     job_id: UUID,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
-    offset: Annotated[int, Query(ge=0)] = 0,
+    offset: Annotated[int, Query(ge=0, le=MAX_OFFSET)] = 0,
 ):
     """List a job's events ordered by start_frame."""
     settings = get_settings()

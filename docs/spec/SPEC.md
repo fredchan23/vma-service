@@ -293,7 +293,8 @@ Done means all of these pass:
 ## Open Questions
 
 Open:
-- Which ground-truth clips are truly exact? Measured in slice 1.
+- Which ground-truth clips are truly exact? Measured in slice 1 (answered: only the lossless ones; see `docs/ground-truth-tiers.md`).
+- A job still `queued` when the analytics service restarts is never run: its queue entry lives in memory and the startup sweep (REQ-ERR-08) only handles `processing`, so it stays `queued` forever. Upload temp files of interrupted and queued jobs also survive a restart. Should the sweep also fail queued jobs (as `INTERRUPTED`), or should they be re-queued? Found in slice 3; currently unhandled.
 - Are the frozen sensitivity values acceptable after tuning (recorded under REQ-DET-02)?
 
 Resolved:
