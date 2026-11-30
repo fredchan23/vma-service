@@ -83,3 +83,38 @@ def expected_events(clip: dict, sensitivity: str) -> list[ExpectedEvent]:
 
 def load_clips(path: Path = CLIPS_PATH) -> list[dict]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))["clips"]
+
+
+# --------------------------------------------------------------------------- clip geometry
+# REQ-DET-02 presets, copied from the spec on purpose (the oracle must not import SUT code).
+MIN_AREA = {"low": 2000, "medium": 800, "high": 300}
+BOX_X0 = 10  # x of a box on its segment's first frame
+DILATION_ALLOWANCE = 4  # px the detector's dilate step may grow a blob on each side
+
+
+def changed_area(seg: dict, box: dict) -> int:
+    """Pixels in the smallest changed blob in a frame while the segment is on screen."""
+    if not seg.get("moving", True) or seg["first"] == seg["last"]:
+        return box["w"] * box["h"]
+    return min(box["speed"], box["w"]) * box["h"]
+
+
+def geometry_problems(clip: dict) -> list[str]:
+    """Why the clip's boxes would not give the detections the oracle expects (empty = fine)."""
+    problems: list[str] = []
+    box = clip["box"]
+    if box["h"] > clip["height"] or box["w"] > clip["width"]:
+        problems.append("box larger than frame")
+    for seg in clip["segments"]:
+        steps = seg["last"] - seg["first"] if seg.get("moving", True) else 0
+        if BOX_X0 + box["speed"] * steps + box["w"] > clip["width"]:
+            problems.append(f"box leaves frame in segment {seg['first']}..{seg['last']}")
+        smallest = changed_area(seg, box)
+        largest = (box["w"] + 2 * DILATION_ALLOWANCE) * (box["h"] + 2 * DILATION_ALLOWANCE)
+        for name, min_area in MIN_AREA.items():
+            if name in clip.get("detectable", SENSITIVITIES):
+                if smallest < min_area:
+                    problems.append(f"{name}: changed area {smallest} < min area {min_area}")
+            elif largest >= min_area:
+                problems.append(f"{name}: not detectable, but blob can reach {largest}")
+    return problems

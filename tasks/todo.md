@@ -81,7 +81,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/unit/test_expected_oracle.py` passes.
   - Deps: 0.6. Files: `tests/data/clips.yaml`, `tests/data/expected.py`, `tests/unit/test_expected_oracle.py`.
 
-- [ ] **1.3 Candidate clip matrix and `expected.json`** (scope M)
+- [x] **1.3 Candidate clip matrix and `expected.json`** (scope M)
+  - Done notes: 13 clips x 4 codecs = 52 entries (the odd-resolution clip has no H.264 variants: yuv420p needs even dimensions). All decode with the right frame count; `gen-clips.sh` then `--check` both pass (about 20 s each). Output is bit-reproducible (single thread, bitexact flags). Uncompressed AVI is gitignored (about 190 MB); the rest is about 1 MB. Default box is now a tall bar (60x200, speed 13) so the per-frame changed strip (2600 px) clears even the low preset (2000); the high-only clip is 12x30. Geometry rules are checked analytically (`geometry_problems`, with 4 px dilation allowance), not yet against the real detector; tier measurement in 1.7 will confirm. Added `tests/unit/test_clip_data.py` (68 unit tests total pass).
   - Description: Generator (inside `test-tools`) renders every clip in each candidate codec: high-quality MJPEG AVI, uncompressed AVI, lossless H.264 (`-qp 0`), lossy H.264 (CRF 23). Required clips: single box; gap greater than 4; gap of 4 or less; one-frame segment; box at frame 0; box to the final frame; stationary box; detected at high but not at low; odd resolution; odd frame rates (29.97, 24, 60). Writes `expected.json` and a manifest (ffmpeg version, SHA-256).
   - Acceptance: every clip decodes in the container; `expected.json` agrees with the oracle; box size and speed clear min area for the intended sensitivity.
   - Verify: `bash scripts/gen-clips.sh` is repeatable; `gen-clips.sh --check` passes on a second run.

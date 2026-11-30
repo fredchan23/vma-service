@@ -9,7 +9,10 @@
 #   segments    boxes visible in frames first..last inclusive (0-based)
 #                 moving: true (default) = box moves every frame, so frames first..last+1 are
 #                         motion frames; false = stationary, so only first and last+1 are.
-#   box         w, h in pixels and speed in pixels per frame (used by the generator)
+#   box         w, h in pixels and speed in pixels per frame (used by the generator). A moving
+#               box starts at x=10 on each segment's first frame and must stay inside the frame;
+#               the strip of pixels that changes per frame is min(speed, w) * h, and that must
+#               clear the minimum area of every sensitivity listed in `detectable`.
 #   detectable  sensitivities at which the box is large/fast enough to be detected
 #               (default: low, medium, high)
 clips:
@@ -19,7 +22,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 10, last: 29}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: gap_greater_than_4
     width: 320
@@ -27,7 +30,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 5, last: 14}, {first: 25, last: 34}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: gap_exactly_4
     width: 320
@@ -35,7 +38,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 5, last: 14}, {first: 20, last: 29}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: gap_exactly_5
     width: 320
@@ -43,7 +46,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 5, last: 14}, {first: 21, last: 29}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: one_frame_visible
     width: 320
@@ -51,7 +54,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 20, last: 20}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: stationary_box
     width: 320
@@ -59,7 +62,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 10, last: 30, moving: false}]
-    box: {w: 60, h: 60, speed: 0}
+    box: {w: 60, h: 200, speed: 0}
 
   - id: box_at_frame_0
     width: 320
@@ -67,7 +70,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 0, last: 19}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: box_to_final_frame
     width: 320
@@ -75,7 +78,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 40, last: 59}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: detected_at_high_only
     width: 320
@@ -83,7 +86,7 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 10, last: 29}]
-    box: {w: 20, h: 20, speed: 3}
+    box: {w: 12, h: 30, speed: 12}
     detectable: [high]
 
   - id: odd_resolution
@@ -92,15 +95,15 @@ clips:
     fps: 25
     frames: 60
     segments: [{first: 10, last: 29}]
-    box: {w: 61, h: 59, speed: 4}
+    box: {w: 61, h: 199, speed: 13}
 
   - id: fps_29_97
     width: 320
     height: 240
     fps: "30000/1001"
     frames: 90
-    segments: [{first: 10, last: 49}]
-    box: {w: 60, h: 60, speed: 4}
+    segments: [{first: 10, last: 29}]
+    box: {w: 60, h: 200, speed: 13}
 
   - id: fps_24
     width: 320
@@ -108,12 +111,12 @@ clips:
     fps: 24
     frames: 60
     segments: [{first: 10, last: 29}]
-    box: {w: 60, h: 60, speed: 4}
+    box: {w: 60, h: 200, speed: 13}
 
   - id: fps_60
     width: 320
     height: 240
     fps: 60
     frames: 120
-    segments: [{first: 10, last: 69}]
-    box: {w: 60, h: 60, speed: 2}
+    segments: [{first: 10, last: 29}]
+    box: {w: 60, h: 200, speed: 13}

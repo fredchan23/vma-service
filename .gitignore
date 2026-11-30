@@ -25,3 +25,6 @@ playwright-report/
 Thumbs.db
 .idea/
 .vscode/
+
+# Uncompressed AVI is generated for detector-level checks only (about 190 MB in total)
+tests/data/clips/*__raw.avi

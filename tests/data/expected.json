@@ -1,0 +1,458 @@
+{
+  "box_at_frame_0": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 20,
+          "end_ms": 800,
+          "start_frame": 1,
+          "start_ms": 40
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 20,
+          "end_ms": 800,
+          "start_frame": 1,
+          "start_ms": 40
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 20,
+          "end_ms": 800,
+          "start_frame": 1,
+          "start_ms": 40
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "box_to_final_frame": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 59,
+          "end_ms": 2360,
+          "start_frame": 40,
+          "start_ms": 1600
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 59,
+          "end_ms": 2360,
+          "start_frame": 40,
+          "start_ms": 1600
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 59,
+          "end_ms": 2360,
+          "start_frame": 40,
+          "start_ms": 1600
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "detected_at_high_only": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ],
+      "low": [],
+      "medium": []
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "fps_24": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 1250,
+          "start_frame": 10,
+          "start_ms": 417
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 30,
+          "end_ms": 1250,
+          "start_frame": 10,
+          "start_ms": 417
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 30,
+          "end_ms": 1250,
+          "start_frame": 10,
+          "start_ms": 417
+        }
+      ]
+    },
+    "fps": "24",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "fps_29_97": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 1001,
+          "start_frame": 10,
+          "start_ms": 334
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 30,
+          "end_ms": 1001,
+          "start_frame": 10,
+          "start_ms": 334
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 30,
+          "end_ms": 1001,
+          "start_frame": 10,
+          "start_ms": 334
+        }
+      ]
+    },
+    "fps": "30000/1001",
+    "frames": 90,
+    "height": 240,
+    "width": 320
+  },
+  "fps_60": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 500,
+          "start_frame": 10,
+          "start_ms": 167
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 30,
+          "end_ms": 500,
+          "start_frame": 10,
+          "start_ms": 167
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 30,
+          "end_ms": 500,
+          "start_frame": 10,
+          "start_ms": 167
+        }
+      ]
+    },
+    "fps": "60",
+    "frames": 120,
+    "height": 240,
+    "width": 320
+  },
+  "gap_exactly_4": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 5,
+          "start_ms": 200
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 5,
+          "start_ms": 200
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 5,
+          "start_ms": 200
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "gap_exactly_5": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 15,
+          "end_ms": 600,
+          "start_frame": 5,
+          "start_ms": 200
+        },
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 21,
+          "start_ms": 840
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 15,
+          "end_ms": 600,
+          "start_frame": 5,
+          "start_ms": 200
+        },
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 21,
+          "start_ms": 840
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 15,
+          "end_ms": 600,
+          "start_frame": 5,
+          "start_ms": 200
+        },
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 21,
+          "start_ms": 840
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "gap_greater_than_4": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 15,
+          "end_ms": 600,
+          "start_frame": 5,
+          "start_ms": 200
+        },
+        {
+          "end_frame": 35,
+          "end_ms": 1400,
+          "start_frame": 25,
+          "start_ms": 1000
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 15,
+          "end_ms": 600,
+          "start_frame": 5,
+          "start_ms": 200
+        },
+        {
+          "end_frame": 35,
+          "end_ms": 1400,
+          "start_frame": 25,
+          "start_ms": 1000
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 15,
+          "end_ms": 600,
+          "start_frame": 5,
+          "start_ms": 200
+        },
+        {
+          "end_frame": 35,
+          "end_ms": 1400,
+          "start_frame": 25,
+          "start_ms": 1000
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "odd_resolution": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 241,
+    "width": 321
+  },
+  "one_frame_visible": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 21,
+          "end_ms": 840,
+          "start_frame": 20,
+          "start_ms": 800
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 21,
+          "end_ms": 840,
+          "start_frame": 20,
+          "start_ms": 800
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 21,
+          "end_ms": 840,
+          "start_frame": 20,
+          "start_ms": 800
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "single_box": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 30,
+          "end_ms": 1200,
+          "start_frame": 10,
+          "start_ms": 400
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  },
+  "stationary_box": {
+    "events": {
+      "high": [
+        {
+          "end_frame": 10,
+          "end_ms": 400,
+          "start_frame": 10,
+          "start_ms": 400
+        },
+        {
+          "end_frame": 31,
+          "end_ms": 1240,
+          "start_frame": 31,
+          "start_ms": 1240
+        }
+      ],
+      "low": [
+        {
+          "end_frame": 10,
+          "end_ms": 400,
+          "start_frame": 10,
+          "start_ms": 400
+        },
+        {
+          "end_frame": 31,
+          "end_ms": 1240,
+          "start_frame": 31,
+          "start_ms": 1240
+        }
+      ],
+      "medium": [
+        {
+          "end_frame": 10,
+          "end_ms": 400,
+          "start_frame": 10,
+          "start_ms": 400
+        },
+        {
+          "end_frame": 31,
+          "end_ms": 1240,
+          "start_frame": 31,
+          "start_ms": 1240
+        }
+      ]
+    },
+    "fps": "25",
+    "frames": 60,
+    "height": 240,
+    "width": 320
+  }
+}
