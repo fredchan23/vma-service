@@ -74,3 +74,41 @@ def wait_for_job(client, job_id: str, *, timeout_s: float = 30.0) -> dict:
         return body if body["status"] in ("done", "failed") else None
 
     return wait_until(finished, timeout_s=timeout_s, description=f"job {job_id} to finish")
+
+
+# --------------------------------------------------------------------------- ground truth
+import json  # noqa: E402
+
+DATA_DIR = REPO_ROOT / "tests" / "data"
+TIERS = json.loads((DATA_DIR / "tiers.json").read_text(encoding="utf-8"))
+EXPECTED = json.loads((DATA_DIR / "expected.json").read_text(encoding="utf-8"))
+
+
+def happy_cases() -> list[tuple[str, str]]:
+    """(clip file, sensitivity): every clip at medium and high, lossless clips also at low."""
+    cases = []
+    for name, info in TIERS["clips"].items():
+        levels = ("low", "medium", "high") if info["lossless"] else ("medium", "high")
+        cases.extend((name, level) for level in levels)
+    return cases
+
+
+def tolerance_for(clip_file: str) -> int:
+    """0 for exact-tier clips, the recorded tolerance (frames) for the rest."""
+    exact = TIERS["clips"][clip_file]["tier"] == "exact"
+    return 0 if exact else TIERS["tolerance_frames"]
+
+
+def expected_events(clip_file: str, sensitivity: str) -> list[dict]:
+    return EXPECTED[clip_file.split("__")[0]]["events"][sensitivity]
+
+
+def assert_events_match(got: list[dict], want: list[dict], tolerance: int) -> None:
+    """Same events, in order; frames within `tolerance`, and ms exact when tolerance is 0."""
+    assert len(got) == len(want), f"{len(got)} events, expected {len(want)}"
+    for g, w in zip(got, want, strict=True):
+        assert abs(g["start_frame"] - w["start_frame"]) <= tolerance
+        assert abs(g["end_frame"] - w["end_frame"]) <= tolerance
+        if tolerance == 0:
+            assert g["start_ms"] == w["start_ms"]
+            assert g["end_ms"] == w["end_ms"]

@@ -116,3 +116,30 @@ def db():
 
     with psycopg.connect(_db_url("test_ro", "test_ro_dev"), autocommit=True) as conn:
         yield conn
+
+
+@pytest.fixture(scope="session")
+def run_clip(analytics):
+    """Upload a committed clip once per (clip, sensitivity), wait for it, and cache the outcome.
+
+    Shared by the API and SQL tests so each clip is only processed once per session.
+    """
+    from helpers import upload, wait_for_job
+
+    cache: dict[tuple[str, str], dict] = {}
+
+    def run(clip_file: str, sensitivity: str) -> dict:
+        key = (clip_file, sensitivity)
+        if key not in cache:
+            response = upload(analytics, clip_file, sensitivity)
+            assert response.status_code == 202, response.text
+            job_id = response.json()["job_id"]
+            job = wait_for_job(analytics, job_id, timeout_s=60)
+            events: list[dict] = []
+            if job["status"] == "done":
+                body = analytics.get(f"/v1/jobs/{job_id}/events", params={"limit": 500}).json()
+                events = body["events"]
+            cache[key] = {"job_id": job_id, "job": job, "events": events}
+        return cache[key]
+
+    return run

@@ -155,7 +155,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_job_events.py`.
   - Deps: 2.3. Files: `app/routes.py` (update), `tests/api/test_job_events.py`.
 
-- [ ] **2.5 Black-box happy-path tests and SQL validation** (scope M)
+- [x] **2.5 Black-box happy-path tests and SQL validation** (scope M)
+  - Done notes: 38 clip files x sensitivities (medium and high for all, low as well for the 13 lossless) = 89 jobs; a session-scoped `run_clip` fixture runs each once and shares the result between `tests/api/test_happy_path.py` and `tests/sql/test_three_way.py`. Lossless clips assert frames and ms exactly, lossy within 2 frames. Everything passed on the first full run, including all 26 lossy-clip cases. Whole fast suite: 865 tests in about 45 s; fault probe still green.
   - Description: Upload each exact-tier clip, wait for `done`, and assert API output equals `expected.json`; SQL tests connect as `test_ro` and assert API output, `events` rows and `expected.json` agree, and that job metadata matches the clip.
   - Acceptance: three-way equality for all clips and both sensitivities used; lossy clips within 2 frames per `tiers.json`.
   - Verify: `pytest tests/api/test_happy_path.py tests/sql -m "not fault"`.
