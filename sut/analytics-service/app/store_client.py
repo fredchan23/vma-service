@@ -38,3 +38,19 @@ def post_events(job_id: UUID, events: list[dict]) -> None:
         raise StoreUnavailable(f"event store unreachable: {exc}") from exc
     if response.status_code != 201:
         raise StoreUnavailable(f"event store answered {response.status_code}: {response.text}")
+
+
+def list_events(job_id: UUID, limit: int, offset: int) -> dict:
+    """Fetch one page of a job's events from the event store; raises StoreUnavailable."""
+    settings = get_settings()
+    try:
+        response = httpx.get(
+            f"{settings.store_url}/v1/events",
+            params={"job_id": str(job_id), "limit": limit, "offset": offset},
+            timeout=settings.store_timeout_s,
+        )
+    except httpx.HTTPError as exc:
+        raise StoreUnavailable(f"event store unreachable: {exc}") from exc
+    if response.status_code != 200:
+        raise StoreUnavailable(f"event store answered {response.status_code}: {response.text}")
+    return response.json()

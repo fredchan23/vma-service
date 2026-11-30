@@ -7,11 +7,11 @@ from typing import Annotated
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 
-from app import jobs_repo, runner
+from app import jobs_repo, runner, store_client
 from app.errors import error_response
-from app.models import SENSITIVITIES, JobCreated, JobStatus
+from app.models import SENSITIVITIES, EventPage, JobCreated, JobStatus
 from app.settings import get_settings
 
 log = logging.getLogger("analytics-service")
@@ -100,3 +100,28 @@ def get_job(job_id: UUID):
     if job is None:
         return error_response(404, "JOB_NOT_FOUND", f"No job {job_id}.")
     return job
+
+
+@router.get("/jobs/{job_id}/events", response_model=EventPage)
+def get_job_events(
+    job_id: UUID,
+    limit: Annotated[int, Query(ge=1, le=500)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    """List a finished job's events ordered by start_frame."""
+    try:
+        job = jobs_repo.get_job(job_id)
+    except psycopg.Error as exc:
+        return database_unavailable(exc, "reading job", job_id)
+    if job is None:
+        return error_response(404, "JOB_NOT_FOUND", f"No job {job_id}.")
+    if job.status != "done":
+        return error_response(
+            409, "JOB_NOT_DONE", f"Job {job_id} is {job.status}; events exist once it is done."
+        )
+    try:
+        page = store_client.list_events(job_id, limit, offset)
+    except store_client.StoreUnavailable as exc:
+        log.error("event store unavailable", extra={"job_id": str(job_id), "error": str(exc)})
+        return error_response(503, "STORE_UNAVAILABLE", "Event store is unavailable.")
+    return page

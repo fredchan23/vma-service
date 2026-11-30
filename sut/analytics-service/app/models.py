@@ -24,3 +24,29 @@ class JobStatus(BaseModel):
     fps: float | None = None
     width: int | None = None
     height: int | None = None
+
+
+class BBox(BaseModel):
+    x: int
+    y: int
+    w: int
+    h: int
+
+
+class Event(BaseModel):
+    event_id: UUID
+    job_id: UUID
+    event_type: Literal["motion"]
+    start_frame: int
+    end_frame: int
+    start_ms: int
+    end_ms: int
+    bbox: BBox
+
+
+class EventPage(BaseModel):
+    job_id: UUID
+    events: list[Event]
+    total: int
+    limit: int
+    offset: int

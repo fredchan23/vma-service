@@ -148,7 +148,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_runner.py` using exact-tier clips.
   - Deps: 1.7, 2.1, 2.2. Files: `app/runner.py`, `app/store_client.py`, `app/jobs_repo.py` (update), `tests/api/test_runner.py`.
 
-- [ ] **2.4 Events via analytics service** (scope S)
+- [x] **2.4 Events via analytics service** (scope S)
+  - Done notes: tests seed `done`/`queued`/`processing`/`failed` job rows directly as `analytics_rw` and events through the store, so the 409 and paging cases need no timing. If the event store is down the endpoint answers 503 `STORE_UNAVAILABLE`; that path is implemented but untested until the Slice 3 fault tests.
   - Description: `GET /v1/jobs/{id}/events` with paging (`limit` 1 to 500, default 50; `offset` at least 0), ordered by `start_frame`; 404 unknown; 409 `JOB_NOT_DONE`; 422 bad params. OpenAPI served on both services.
   - Acceptance: REQ-API-03 and REQ-API-05 pass.
   - Verify: `pytest tests/api/test_job_events.py`.
