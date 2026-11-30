@@ -6,6 +6,8 @@
 Dockerfile text eol=lf
 Dockerfile.* text eol=lf
 *.sql text eol=lf
+tests/data/*.json text eol=lf
+tests/data/*.yaml text eol=lf
 docker-compose*.yml text eol=lf
 Makefile text eol=lf
 
