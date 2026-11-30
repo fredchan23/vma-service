@@ -127,7 +127,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 2: Happy path
 
-- [ ] **2.1 Event store endpoints** (scope M)
+- [x] **2.1 Event store endpoints** (scope M)
+  - Done notes: models use `extra=forbid` and strict integers (a float or string frame is a 422); an empty `events` list is a 422 (spec is silent; the runner never posts an empty batch). Responses carry `total`, `limit`, `offset` as well as `events`. 422 and 404/405 use the single error body on this service too. Tests: 38 API tests plus 10 role-privilege tests in `tests/sql/test_role_privileges.py` (REQ-STORE-05). Mutation check: removing `ON CONFLICT DO NOTHING` makes exactly the three idempotency tests fail.
   - Description: `POST /v1/events` (batch, one transaction, idempotent on `event_id` with `ON CONFLICT DO NOTHING`, 422 on invalid body including `start_frame > end_frame`) and `GET /v1/events?job_id=` with `limit`/`offset`, 422 on missing or malformed id. Tests first, directly against port 8001.
   - Acceptance: REQ-STORE-01..05 pass, including a repeated batch leaving the row count unchanged.
   - Verify: `pytest tests/api/test_event_store.py`.

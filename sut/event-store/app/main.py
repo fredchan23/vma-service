@@ -1,4 +1,4 @@
-"""Event store service (internal). Skeleton: health check only; endpoints arrive in task 2.1."""
+"""Event store service (internal): stores and lists motion events."""
 
 import logging
 
@@ -6,14 +6,18 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app.errors import install_error_handlers
 from app.logging import setup_logging
+from app.routes import router
 from app.settings import get_settings
 
 settings = get_settings()
 setup_logging(settings.log_level)
 log = logging.getLogger("event-store")
 
-app = FastAPI(title="Event Store", version="0.1.0")
+app = FastAPI(title="Event Store", version="0.2.0")
+install_error_handlers(app)
+app.include_router(router)
 
 
 @app.get("/health")

@@ -95,3 +95,24 @@ def analytics(analytics_url: str):
 def store(store_url: str):
     with httpx.Client(base_url=store_url, timeout=10.0) as client:
         yield client
+
+
+def _db_url(role: str, password: str) -> str:
+    host = os.environ.get("DB_HOST", "127.0.0.1")
+    port = os.environ.get("DB_PORT", "5432")
+    return f"postgresql://{role}:{password}@{host}:{port}/vma"
+
+
+@pytest.fixture(scope="session")
+def db_url_for():
+    """Build a Postgres URL for one of the fixture roles (fixed development passwords)."""
+    return lambda role, password: _db_url(role, password)
+
+
+@pytest.fixture(scope="session")
+def db():
+    """Read-only connection as test_ro, for SQL validation. Autocommit so each query is fresh."""
+    import psycopg
+
+    with psycopg.connect(_db_url("test_ro", "test_ro_dev"), autocommit=True) as conn:
+        yield conn
