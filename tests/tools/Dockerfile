@@ -7,6 +7,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# ffmpeg is deliberately not version-pinned: Debian removes superseded versions, so a hard pin
+# would eventually break the build. The version is recorded in the manifest and printed on every
+# run; drift is watched by scripts/verify-clips.sh, and tests use the committed clips.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*

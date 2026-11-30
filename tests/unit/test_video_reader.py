@@ -18,14 +18,13 @@ pytestmark = pytest.mark.clips
 
 CLIPS = {c["id"]: c for c in expected.load_clips()}
 MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))["clips"]
-# Uncompressed AVI is gitignored (large), so it exists only after gen-clips.sh has run.
+# Every manifest entry is a committed file; a missing one is a failure, not a skip.
 ENTRIES = [name for name, info in MANIFEST.items() if "skipped" not in info]
 
 
 def clip_path(name: str) -> Path:
     path = DATA / "clips" / name
-    if not path.exists():
-        pytest.skip(f"{name} not generated here (run scripts/gen-clips.sh)")
+    assert path.exists(), f"{name} is listed in manifest.json but not committed"
     return path
 
 

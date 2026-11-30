@@ -52,11 +52,14 @@ def measure(path: Path, want: dict) -> dict:
     return result
 
 
-def tier_of(per_level: dict) -> str:
+def tier_of(per_level: dict, lossless: bool) -> str:
+    """Policy: only lossless clips can be exact. A lossy clip may match exactly today, but a
+    different encoder build could shift a frame, so it keeps the tolerance whatever was measured.
+    """
     statuses = {v["status"] for v in per_level.values()}
-    if statuses == {"exact"}:
-        return "exact"
-    return "tolerant" if "off" not in statuses else "failing"
+    if "off" in statuses:
+        return "failing"
+    return "exact" if lossless and statuses == {"exact"} else "tolerant"
 
 
 def measure_all() -> dict:
@@ -70,7 +73,12 @@ def measure_all() -> dict:
         if not path.exists():
             raise SystemExit(f"{name} is missing; run scripts/gen-clips.sh first")
         per_level = measure(path, expected[name.split("__")[0]])
-        clips[name] = {"tier": tier_of(per_level), "sensitivities": per_level}
+        lossless = info["lossless"]
+        clips[name] = {
+            "lossless": lossless,
+            "tier": tier_of(per_level, lossless),
+            "sensitivities": per_level,
+        }
     return {
         "tolerance_frames": TOLERANCE,
         "presets": {
@@ -97,10 +105,12 @@ def render_markdown(tiers: dict) -> str:
         f"(ffmpeg {ffmpeg}, OpenCV {tiers['opencv']}) and was compared with "
         "`tests/data/expected.json`.",
         "",
-        "- **exact**: events match the oracle at all three sensitivities; tests assert zero "
-        "tolerance.",
-        f"- **tolerant**: every event boundary is within {tiers['tolerance_frames']} frames; "
-        "tests allow that.",
+        "- **exact**: lossless clip whose events match the oracle at all three sensitivities; "
+        "tests assert zero tolerance.",
+        f"- **tolerant**: lossy clip, or a lossless one that is slightly off; every event "
+        f"boundary is within {tiers['tolerance_frames']} frames and tests allow that. Lossy "
+        "clips are never exact, even when the measurement matches, because another encoder "
+        "build could change them.",
         "- **failing**: an event count or boundary is further off; not usable as ground truth.",
         "",
         f"Result: {counts['exact']} exact, {counts['tolerant']} tolerant, "

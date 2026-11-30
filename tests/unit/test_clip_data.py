@@ -10,6 +10,7 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 sys.path.insert(0, str(DATA))
 
 import expected  # noqa: E402
+import generate_clips  # noqa: E402
 
 CLIPS = expected.load_clips()
 EXPECTED_JSON = json.loads((DATA / "expected.json").read_text(encoding="utf-8"))
@@ -53,7 +54,7 @@ def test_every_clip_has_every_codec_in_manifest_decoding_all_frames():
             assert by_id[clip_id]["width"] % 2 or by_id[clip_id]["height"] % 2, name
             continue
         assert info["decoded_frames"] == by_id[name.split("__")[0]]["frames"], name
-    assert len(MANIFEST["clips"]) == 4 * len(CLIPS)
+    assert len(MANIFEST["clips"]) == len(generate_clips.CODECS) * len(CLIPS)
     assert MANIFEST["ffmpeg"].startswith("ffmpeg version")
 
 

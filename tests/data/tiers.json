@@ -1,6 +1,7 @@
 {
   "clips": {
     "box_at_frame_0__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -18,9 +19,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "box_at_frame_0__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -41,6 +43,7 @@
       "tier": "exact"
     },
     "box_at_frame_0__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -58,29 +61,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "box_at_frame_0__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "box_to_final_frame__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -98,9 +82,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "box_to_final_frame__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -121,6 +106,7 @@
       "tier": "exact"
     },
     "box_to_final_frame__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -138,29 +124,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "box_to_final_frame__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "detected_at_high_only__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -178,9 +145,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "detected_at_high_only__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -201,6 +169,7 @@
       "tier": "exact"
     },
     "detected_at_high_only__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -218,29 +187,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "detected_at_high_only__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 0,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 0,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "fps_24__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -258,9 +208,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "fps_24__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -281,6 +232,7 @@
       "tier": "exact"
     },
     "fps_24__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -298,29 +250,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "fps_24__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "fps_29_97__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -338,9 +271,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "fps_29_97__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -361,6 +295,7 @@
       "tier": "exact"
     },
     "fps_29_97__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -378,29 +313,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "fps_29_97__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "fps_60__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -418,9 +334,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "fps_60__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -441,6 +358,7 @@
       "tier": "exact"
     },
     "fps_60__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -458,29 +376,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "fps_60__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "gap_exactly_4__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -498,9 +397,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "gap_exactly_4__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -521,6 +421,7 @@
       "tier": "exact"
     },
     "gap_exactly_4__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -538,29 +439,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "gap_exactly_4__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "gap_exactly_5__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -578,9 +460,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "gap_exactly_5__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -601,6 +484,7 @@
       "tier": "exact"
     },
     "gap_exactly_5__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -618,29 +502,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "gap_exactly_5__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 2,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 2,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 2,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "gap_greater_than_4__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -658,9 +523,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "gap_greater_than_4__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -681,6 +547,7 @@
       "tier": "exact"
     },
     "gap_greater_than_4__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -698,22 +565,23 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
-    "gap_greater_than_4__raw.avi": {
+    "odd_resolution__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
-          "events": 2,
+          "events": 1,
           "max_frame_delta": 0,
           "status": "exact"
         },
         "low": {
-          "events": 2,
+          "events": 1,
           "max_frame_delta": 0,
           "status": "exact"
         },
         "medium": {
-          "events": 2,
+          "events": 1,
           "max_frame_delta": 0,
           "status": "exact"
         }
@@ -721,6 +589,7 @@
       "tier": "exact"
     },
     "odd_resolution__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -738,29 +607,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "odd_resolution__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "one_frame_visible__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -778,9 +628,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "one_frame_visible__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -801,6 +652,7 @@
       "tier": "exact"
     },
     "one_frame_visible__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -818,29 +670,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "one_frame_visible__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "single_box__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -858,9 +691,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "single_box__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -881,6 +715,7 @@
       "tier": "exact"
     },
     "single_box__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 1,
@@ -898,29 +733,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "single_box__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 1,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "stationary_box__h264-crf23.mp4": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -938,9 +754,10 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
+      "tier": "tolerant"
     },
     "stationary_box__h264-lossless.mp4": {
+      "lossless": true,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -961,6 +778,7 @@
       "tier": "exact"
     },
     "stationary_box__mjpeg.avi": {
+      "lossless": false,
       "sensitivities": {
         "high": {
           "events": 2,
@@ -978,27 +796,7 @@
           "status": "exact"
         }
       },
-      "tier": "exact"
-    },
-    "stationary_box__raw.avi": {
-      "sensitivities": {
-        "high": {
-          "events": 2,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "low": {
-          "events": 2,
-          "max_frame_delta": 0,
-          "status": "exact"
-        },
-        "medium": {
-          "events": 2,
-          "max_frame_delta": 0,
-          "status": "exact"
-        }
-      },
-      "tier": "exact"
+      "tier": "tolerant"
     }
   },
   "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",

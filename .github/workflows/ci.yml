@@ -37,12 +37,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: Regenerate clips and fail if they differ from the committed ones
-        run: |
-          bash scripts/gen-clips.sh
-          git diff --exit-code -- tests/data
-      - name: Measure tiers and fail if tiers.json or the table would change
+      - name: Measure tiers on the committed clips; fail if tiers.json or the table would change
         run: bash scripts/measure-clips.sh --check
+      - name: Drift check (warns only; the committed clips stay the test input)
+        run: bash scripts/verify-clips.sh
 
   fast:
     runs-on: ubuntu-latest

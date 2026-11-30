@@ -4,307 +4,308 @@
       "bytes": 4371,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "46e31a4370a359f9e156f8310fdb78ff54f14c32a4164f7a23c6d9e356225db6",
+      "lossless": false,
       "sha256": "b3fc6d5ad3916536e67d158d10f40ccf98f079cd51c4e4d40072cb5d11c2fb9a"
     },
     "box_at_frame_0__h264-lossless.mp4": {
-      "bytes": 3804,
+      "bytes": 3880,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "7890562cba4fb13c2d485c957c5e20cd980203e2dfae8713d9cb4caf15ae940d"
+      "frames_sha256": "07896080bab06254c8944e857c469ff619de1ddb28d955eb44013308a08afd77",
+      "lossless": true,
+      "sha256": "6dda5391165e6ba1f23c53457ead37fa9ea6e681f06e46793c251aa8dab7feec"
     },
     "box_at_frame_0__mjpeg.avi": {
       "bytes": 59270,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "f4877da8c0a08faa6c8a014615180cc28a4a7211d06d2addb8eb3694e6a96dd6",
+      "lossless": false,
       "sha256": "f1f84f9955659dcee9a262832d991e5f1520417c6d76af0b3fa6806e4d7e4109"
-    },
-    "box_at_frame_0__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "188b1cffb14abce33e83a298498d04d79b4004700f4b2e935113fb00e284e579"
     },
     "box_to_final_frame__h264-crf23.mp4": {
       "bytes": 4373,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "535a4f2be9def09f03ad88b5a6beea509edd8b39b05cc76a1b4149709b24c749",
+      "lossless": false,
       "sha256": "5e7468a1e0a3cf2640fe0faffa81becc99b4932c2c4add82a59b54f36c8aa8d9"
     },
     "box_to_final_frame__h264-lossless.mp4": {
-      "bytes": 3838,
+      "bytes": 3883,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "cdf1bf80733ba2d46fb4baadd6bfbfea83d2a1fa39538cbf3a4be5a6e7d7ea4d"
+      "frames_sha256": "f013cfc5f021d54f26d8765050175aa8b3b2194b6e1af2dae460b1628323c46e",
+      "lossless": true,
+      "sha256": "27776fb3d9c9173fb21c3df3c2fb7e74162a34a759ab8f19292ef9bdf2e40282"
     },
     "box_to_final_frame__mjpeg.avi": {
       "bytes": 59270,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "85eaa74f2f6170166336a1ef0b08bceff7a7b44be33607661e9a395c6dfa39cb",
+      "lossless": false,
       "sha256": "7318901667f00f6f82aea6fedb3434d12e9dc73a0fe4534b1344c0dd0fd44882"
-    },
-    "box_to_final_frame__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "9b818976e13026d2f0cce64577842e0463de82be3d2b7593f05f68b2c913b92a"
     },
     "detected_at_high_only__h264-crf23.mp4": {
       "bytes": 4325,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "d70046813cd6e250a938e3d053829017937eb82a2ae823e4c14d43b54d41b0df",
+      "lossless": false,
       "sha256": "890c7f2c659008de2acd19029d5b88d81d15a789d5f1111707c2b6d52eb13930"
     },
     "detected_at_high_only__h264-lossless.mp4": {
-      "bytes": 3574,
+      "bytes": 3588,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "32b04bfa4b555dc7ccace7621a56bb7c3149e2b9e99f322015150a04f07e0461"
+      "frames_sha256": "1f3d3a1e9101f2651a4a51051f411f7ca2f9b8d202e88637aedd9651596c3891",
+      "lossless": true,
+      "sha256": "7a301fc79377f37d4ae6ad356566c066c4eb9266256e502944527925048f3e4d"
     },
     "detected_at_high_only__mjpeg.avi": {
       "bytes": 48270,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "8a286a06c6cf1253d98e52c402db2ed999d6ce5f1dbd8d71750f2a82ffd4c272",
+      "lossless": false,
       "sha256": "de4c79d6ab02c72a9857e4f58c3958e96807925cf093f54d55610e9fa1bd885c"
-    },
-    "detected_at_high_only__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "0924f1c1fd7dffb7803359a904a6ef1d13a2898cdcef14143fa9d7abc49fd7d2"
     },
     "fps_24__h264-crf23.mp4": {
       "bytes": 4419,
       "decoded_fps": 24.0,
       "decoded_frames": 60,
+      "frames_sha256": "d941949e130f6439e775f8aa6d1e60dcf5d64f7f8ac2b67ae00fa88011a5ec37",
+      "lossless": false,
       "sha256": "09c61370aaafb76cdf6f7a092e8033b7db24584d2971e87e270dcbf88b769f5a"
     },
     "fps_24__h264-lossless.mp4": {
-      "bytes": 3842,
+      "bytes": 3887,
       "decoded_fps": 24.0,
       "decoded_frames": 60,
-      "sha256": "4fa281c753b496cf0180b53497b524db6cd44806edb2b9d1538db8f49b95366a"
+      "frames_sha256": "c91a8663a02fc117bbb302d80c55e05c18babf29de3ceee82835ed685f253c95",
+      "lossless": true,
+      "sha256": "7e4014a2f52d2309d53a3598d7b49446521dd1f72dd29aa879c85e93f0a37bdc"
     },
     "fps_24__mjpeg.avi": {
       "bytes": 59270,
       "decoded_fps": 24.0,
       "decoded_frames": 60,
+      "frames_sha256": "407c80e046e6e0972a4d4a76f5653b2d1f8c52f020a4ea472ff11e96124b0cdb",
+      "lossless": false,
       "sha256": "4a811d456bba6ba29ae05ec982a1d1b68bded0ec6de6f44db7398a6fb0c612c7"
-    },
-    "fps_24__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 24.0,
-      "decoded_frames": 60,
-      "sha256": "5ca9a522b4b62fda71f043ca05408ddce6aeb3125c19255fd22ac30f2e5cc417"
     },
     "fps_29_97__h264-crf23.mp4": {
       "bytes": 5306,
       "decoded_fps": 29.97003,
       "decoded_frames": 90,
+      "frames_sha256": "83668d21bdad6c8308e8999cf5349625dbaf349700f58f83cfdc8a941ac7423c",
+      "lossless": false,
       "sha256": "710707075632523aa6a7ec31c6ed08d058ffc71fd9abf2516c33e9f2a3aaeae1"
     },
     "fps_29_97__h264-lossless.mp4": {
-      "bytes": 4561,
+      "bytes": 4605,
       "decoded_fps": 29.97003,
       "decoded_frames": 90,
-      "sha256": "f3b162ca6207013c3fac7a200bd1ccbe2b87a226ca397215f312c7469d326533"
+      "frames_sha256": "6d0755f2da8ee29f4def2a2013de4d4c0c3ef52318e6b381adc696ca58c48aa1",
+      "lossless": true,
+      "sha256": "6a114b3d108ca6415b89da2e409a0dd6c3a0ccce819b89eee22323d324e3ca5a"
     },
     "fps_29_97__mjpeg.avi": {
       "bytes": 79010,
       "decoded_fps": 29.97003,
       "decoded_frames": 90,
+      "frames_sha256": "ea319a64643ed367c4d4ed337d02aea4b6028cd071658f2d02506211eb52a041",
+      "lossless": false,
       "sha256": "2638fabf34db1d768ff28d628ee6fbbae4ab1d400d301ffde9ec748b9eff3d60"
-    },
-    "fps_29_97__raw.avi": {
-      "bytes": 20743812,
-      "decoded_fps": 29.97003,
-      "decoded_frames": 90,
-      "sha256": "0c1ae8347126d6ed7ef6ba6b0c1370b5fccfe9258e744782453a8f6f6f869822"
     },
     "fps_60__h264-crf23.mp4": {
       "bytes": 5954,
       "decoded_fps": 60.0,
       "decoded_frames": 120,
+      "frames_sha256": "ac68935bed11d9eeb52f4a892cbd8566050926c78ee27842f67a41b1baabf70d",
+      "lossless": false,
       "sha256": "935012a458bec0f4b736f26fb91163b2de206a852d0728302c04d738f5ce25e4"
     },
     "fps_60__h264-lossless.mp4": {
-      "bytes": 5282,
+      "bytes": 5327,
       "decoded_fps": 60.0,
       "decoded_frames": 120,
-      "sha256": "259f61c68c6a14b16d0664c8c1753525b57b5e9c0099101ec95caced74e0a719"
+      "frames_sha256": "2d76b0e7ff5cd2dc179926aed2460558530530e771632e6299bc7c0f2380fd17",
+      "lossless": true,
+      "sha256": "56b63763614ef7c4abc2a814bc67ba4f97c32acedf22252a36ed68b0fc7236e9"
     },
     "fps_60__mjpeg.avi": {
       "bytes": 98750,
       "decoded_fps": 60.0,
       "decoded_frames": 120,
+      "frames_sha256": "a9ff46ed8d9bde9751f8571e9dd57860b8c0749f2b08b5d2b229b8f99e4b78b3",
+      "lossless": false,
       "sha256": "e8f908e01105ce8db84d96f3902dab1dc07fe529082c0e258efc9c5ba334d9af"
-    },
-    "fps_60__raw.avi": {
-      "bytes": 27660612,
-      "decoded_fps": 60.0,
-      "decoded_frames": 120,
-      "sha256": "783e8cfb799ee8989ebc938daa0e5f9b1249b96fb4f5f67132aa1452ce07dbe3"
     },
     "gap_exactly_4__h264-crf23.mp4": {
       "bytes": 4526,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "7f1517546d83a8ac6d033da6252ffb3e4c7a7da32f733a6f7db63ea2e8387ed3",
+      "lossless": false,
       "sha256": "30c7f47d89904d6b8946acc08fcdc55347d5fffc1b3d08a7dc578fd2d83363d1"
     },
     "gap_exactly_4__h264-lossless.mp4": {
-      "bytes": 3886,
+      "bytes": 3944,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "ab47cf5c3491f27bbeb2e9684649b48693593538ad6318224f73a297a2aa4790"
+      "frames_sha256": "69fd041d7c812d6b18771dd9ddb9335f9366c02c8225ff9f4a00cc666aa8df53",
+      "lossless": true,
+      "sha256": "ad28d4a39d0c4b0f8d4b92fbc0ca7fd1a1a3d3e2ad2d7dbb7d9aaf58bfded464"
     },
     "gap_exactly_4__mjpeg.avi": {
       "bytes": 59652,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "a8f0f47a5035a20dc53bab5d5743731388a7593e203d7eda9c155d223200dc6d",
+      "lossless": false,
       "sha256": "fcc6932dd37ed7b4c44e43ce1a3ab4c9384d19c3d37ff2709bcb77334871615a"
-    },
-    "gap_exactly_4__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "fb7587aa979409a345acd82cb58f28da72c3255680b76d86cbc50a8793e5e60b"
     },
     "gap_exactly_5__h264-crf23.mp4": {
       "bytes": 4468,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "1611caf8273d122bded158665601f357a5cf9bfa28f5108b29577044cab6f746",
+      "lossless": false,
       "sha256": "a79ded36635b3b26031e7572c8ff1acf9590b5497986e79102735087c225b026"
     },
     "gap_exactly_5__h264-lossless.mp4": {
-      "bytes": 3840,
+      "bytes": 3894,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "9a52648eb43339476afe03e6a6e1bffcce45d3b079e47db0e88552273857d267"
+      "frames_sha256": "a2d9b53b81f6901274aada7def68c4a52f4e06f9c3d23906ef2b219c0e1346d6",
+      "lossless": true,
+      "sha256": "684fa0ef1acd479bb58ae30ea89990a2b2242854212a02ac134e2b3e3101ab4e"
     },
     "gap_exactly_5__mjpeg.avi": {
       "bytes": 58808,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "9d8e929e2239aaba72ca6939b17cb691bbf16c5560e1603942a24ccac02b638f",
+      "lossless": false,
       "sha256": "5b144f785e00fb7c6eba22a13c7826c254d78bb2bde909c8366dd9aa622f00ff"
-    },
-    "gap_exactly_5__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "4a3e75ee1bffab7b7fb53c426f8a15b0e5c5236f4d43fc95f766d366f3598515"
     },
     "gap_greater_than_4__h264-crf23.mp4": {
       "bytes": 4529,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "41340e95693186528084f1a3bb6e0820aabcbb77b9cef2942eda4a18ee1f6d3f",
+      "lossless": false,
       "sha256": "b3d72c2263ad3dedc9f751003b2ea7c496513a7ccf37215c54dc34380c428eb0"
     },
     "gap_greater_than_4__h264-lossless.mp4": {
-      "bytes": 3886,
+      "bytes": 3944,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "399d54d68e110289e4de867f029145fa7ce76b7a76f5c2dcd6d0056cb6f9f347"
+      "frames_sha256": "78b374c7cdefd05c1e5d6a112ae3b634bda57c6fb25958a2a4b45f54af18fde8",
+      "lossless": true,
+      "sha256": "78b27bf54f5e8aa74a581ddcbfb84ee049fbfe33fdeac6766b9b9c2796927f81"
     },
     "gap_greater_than_4__mjpeg.avi": {
       "bytes": 59652,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "3f254a22b9ac781e13a003937d6edf1ff3a7f9ace2f58530f48de5a5f071405a",
+      "lossless": false,
       "sha256": "5e21987c43c0f8f5ee9994751af6341bcb1244c912b398a78b364a80cfb23d9d"
-    },
-    "gap_greater_than_4__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "12da1e18183b8d1a31ce1e369f90408bc680880e95cc8c48f4061ed63bb5f3ff"
     },
     "odd_resolution__h264-crf23.mp4": {
       "skipped": "yuv420p H.264 needs even dimensions"
     },
     "odd_resolution__h264-lossless.mp4": {
-      "skipped": "yuv420p H.264 needs even dimensions"
+      "bytes": 3948,
+      "decoded_fps": 25.0,
+      "decoded_frames": 60,
+      "frames_sha256": "4fa1835d99b4bfbeb75e6509d5d79bf627c477f6ecdb2b0b1cc6f0ce474cc5dc",
+      "lossless": true,
+      "sha256": "fa828dd908545e67af3cec8ee0fd9c435a4abd20630c2498951588d199975e0f"
     },
     "odd_resolution__mjpeg.avi": {
       "bytes": 64374,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "ce6a8b996e3b2939554281de8de4839a24c05cc623bc87e398dc21e76cc12e87",
+      "lossless": false,
       "sha256": "fbbecde16354e31b29b8655c8246384af1b46414b474260e31b769502125240b"
-    },
-    "odd_resolution__raw.avi": {
-      "bytes": 13946532,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "fd258f975420a0b5829f16b49bb22d9ef272948c8b4707995db4872c0c68db67"
     },
     "one_frame_visible__h264-crf23.mp4": {
       "bytes": 3415,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "af1a38708fe712abfbd81ad5a7eac5c244ad6561fa53c56eff0dad8eae873b3e",
+      "lossless": false,
       "sha256": "26d0e777df3fe000b274fd442e9b33cea20536fb37cce7e45eaef94c3072fca4"
     },
     "one_frame_visible__h264-lossless.mp4": {
-      "bytes": 2952,
+      "bytes": 2917,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "cf66a7cb96df7c197ad8dc211631304368a6b72c9dcfb3e1658eef4745d3f97c"
+      "frames_sha256": "d86b07419259d976babc20f2d4ae060f14f49ffe482c9c20519f7c8ac667a8c8",
+      "lossless": true,
+      "sha256": "89476ee39b877269984dc299840cf9423a39aedf21e0acd26c934ed6957d42ef"
     },
     "one_frame_visible__mjpeg.avi": {
       "bytes": 45892,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "591fa88b7f0e308fd84f967b754752e76ad8ef14419bda371799a9782b59c496",
+      "lossless": false,
       "sha256": "7f70bf52e3bb94ecfbd77673d2f8c47bab1074c2c96181594fbafc8c072fc2be"
-    },
-    "one_frame_visible__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "24f7e7eb95ed30a8b9735742cb4a52934c4b6760d837e21aacb2da2ff28c7f7c"
     },
     "single_box__h264-crf23.mp4": {
       "bytes": 4419,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "d941949e130f6439e775f8aa6d1e60dcf5d64f7f8ac2b67ae00fa88011a5ec37",
+      "lossless": false,
       "sha256": "26633eaf76cdf1d46da8c9cb00443570ac8561d5b6ebd65cacae942fd760eb4e"
     },
     "single_box__h264-lossless.mp4": {
-      "bytes": 3842,
+      "bytes": 3887,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "735146cdbd35f46ea24a0993887e2ae7456570c9927878b633929f9d202ae1b7"
+      "frames_sha256": "c91a8663a02fc117bbb302d80c55e05c18babf29de3ceee82835ed685f253c95",
+      "lossless": true,
+      "sha256": "70c8e0f2227964f80cd70f6f796d2b1b3ab82e991fb1be194eeaba3eebd2b41b"
     },
     "single_box__mjpeg.avi": {
       "bytes": 59270,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "407c80e046e6e0972a4d4a76f5653b2d1f8c52f020a4ea472ff11e96124b0cdb",
+      "lossless": false,
       "sha256": "9c2be8739481f112fbc3bafec738008660c4a3348668e6bdfc8c38ffba8329ba"
-    },
-    "single_box__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "502ece0e9815c9fd28e0bb2d8564dd9fe848008a3165dcfa75f59fb4f22ee661"
     },
     "stationary_box__h264-crf23.mp4": {
       "bytes": 3404,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "49e2aa702dc619dfe656069f2fd83576a9816984896380e947992f0edc99441c",
+      "lossless": false,
       "sha256": "8bece218da0c5435e87e5088b1ce063d0f1583cb72a1c406af597901ca648c24"
     },
     "stationary_box__h264-lossless.mp4": {
-      "bytes": 2952,
+      "bytes": 2917,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
-      "sha256": "c4d56aa3fd9ef82571d19997b2bd3ddfa8dd5d53dbc1760fd5c5d995dc1a566a"
+      "frames_sha256": "fdb8ce78c941520a983c744368e1428bcbd718cdefb13ee91707b095c1bb2bba",
+      "lossless": true,
+      "sha256": "499d434deed069d5b5fff22861690667fd9d49cfe9e7003c6be4e5bfbd754490"
     },
     "stationary_box__mjpeg.avi": {
       "bytes": 61092,
       "decoded_fps": 25.0,
       "decoded_frames": 60,
+      "frames_sha256": "bd5289c66a610faffcb5b2c4b8959e570f13921fc9593495c45fb46719750842",
+      "lossless": false,
       "sha256": "8b5ddc9418d3d14f7b93568aa964ec4f649daca74c117f3a3653130c0bb372a3"
-    },
-    "stationary_box__raw.avi": {
-      "bytes": 13831092,
-      "decoded_fps": 25.0,
-      "decoded_frames": 60,
-      "sha256": "08f063b11b14bcee853d9fc17c5d4e955901d63ba7184fcf356d0c19642e709d"
     }
   },
   "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
