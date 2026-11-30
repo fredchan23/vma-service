@@ -1,5 +1,5 @@
 # Test-suite dependencies, fully pinned (resolved on Linux inside python:3.13-slim, the CI platform).
-# Direct: pytest, pytest-cov, pytest-html, pytest-timeout, httpx, psycopg[binary], locust,
+# Direct: PyYAML (clip oracle), pytest, pytest-cov, pytest-html, pytest-timeout, httpx, psycopg[binary], locust,
 #         pytest-playwright, ruff, opencv-python-headless, numpy.
 # Windows-only transitive packages (for example colorama) are not listed; pip resolves them.
 #
@@ -48,6 +48,7 @@ pytest-playwright==0.10.0
 pytest-timeout==2.4.0
 python-engineio==4.15.1
 python-slugify==9.2.0
+PyYAML==6.0.3
 python-socketio==5.18.1
 pyzmq==27.3.0
 requests==2.34.2

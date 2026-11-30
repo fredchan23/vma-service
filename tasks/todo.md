@@ -74,7 +74,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `docker run --rm test-tools ffmpeg -version`; `docker run --rm test-tools python -c "import cv2; print(cv2.__version__)"` equals the SUT pin.
   - Deps: 0.4. Files: `tests/tools/Dockerfile`, `tests/tools/requirements.txt`, `scripts/gen-clips.sh`.
 
-- [ ] **1.2 Clip definitions and independent oracle** (scope M)
+- [x] **1.2 Clip definitions and independent oracle** (scope M)
+  - Done notes: 13 clips in `clips.yaml` (gap 4 and gap 5 are separate clips; `one_frame_visible` and `stationary_box` cover one-frame segments). The oracle predicts frames and ms only, not bbox pixels (blur and dilation make those approximate); ms uses exact fractions, so 29.97 fps is `"30000/1001"`. A clip's `detectable` list says at which sensitivities it must be detected; 1.3 must verify it against min area. Added PyYAML to `tests/requirements.txt`. 22 oracle tests pass (26 unit tests total), ruff clean.
   - Description: `clips.yaml` defines each clip (id, resolution, fps, frame count, visible segments, box size and speed). `expected.py` computes expected events from these definitions using REQ-DET-04/05/07, independently of SUT code. The oracle has its own unit tests.
   - Acceptance: oracle tests cover b+1 end rule, end-of-clip rule, merge at gap 4 vs 5, one-frame segment, box at frame 0, ms half-up rounding at odd fps.
   - Verify: `pytest tests/unit/test_expected_oracle.py` passes.

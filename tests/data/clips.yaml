@@ -1,0 +1,119 @@
+# Synthetic clip definitions (task 1.2). The generator (1.3) renders these; the oracle
+# (expected.py) derives expected events from them without touching SUT code.
+#
+# Fields per clip:
+#   id          unique name, also the file stem
+#   width,height  pixels
+#   fps         integer, or a "num/den" fraction (29.97 is "30000/1001")
+#   frames      total frame count N
+#   segments    boxes visible in frames first..last inclusive (0-based)
+#                 moving: true (default) = box moves every frame, so frames first..last+1 are
+#                         motion frames; false = stationary, so only first and last+1 are.
+#   box         w, h in pixels and speed in pixels per frame (used by the generator)
+#   detectable  sensitivities at which the box is large/fast enough to be detected
+#               (default: low, medium, high)
+clips:
+  - id: single_box
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 10, last: 29}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: gap_greater_than_4
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 5, last: 14}, {first: 25, last: 34}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: gap_exactly_4
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 5, last: 14}, {first: 20, last: 29}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: gap_exactly_5
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 5, last: 14}, {first: 21, last: 29}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: one_frame_visible
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 20, last: 20}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: stationary_box
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 10, last: 30, moving: false}]
+    box: {w: 60, h: 60, speed: 0}
+
+  - id: box_at_frame_0
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 0, last: 19}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: box_to_final_frame
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 40, last: 59}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: detected_at_high_only
+    width: 320
+    height: 240
+    fps: 25
+    frames: 60
+    segments: [{first: 10, last: 29}]
+    box: {w: 20, h: 20, speed: 3}
+    detectable: [high]
+
+  - id: odd_resolution
+    width: 321
+    height: 241
+    fps: 25
+    frames: 60
+    segments: [{first: 10, last: 29}]
+    box: {w: 61, h: 59, speed: 4}
+
+  - id: fps_29_97
+    width: 320
+    height: 240
+    fps: "30000/1001"
+    frames: 90
+    segments: [{first: 10, last: 49}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: fps_24
+    width: 320
+    height: 240
+    fps: 24
+    frames: 60
+    segments: [{first: 10, last: 29}]
+    box: {w: 60, h: 60, speed: 4}
+
+  - id: fps_60
+    width: 320
+    height: 240
+    fps: 60
+    frames: 120
+    segments: [{first: 10, last: 69}]
+    box: {w: 60, h: 60, speed: 2}
