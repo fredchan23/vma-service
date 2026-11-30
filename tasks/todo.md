@@ -134,7 +134,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_event_store.py`.
   - Deps: 0.6. Files: `sut/event-store/app/routes.py`, `app/models.py`, `app/repo.py`, `tests/api/test_event_store.py`.
 
-- [ ] **2.2 Job upload and status** (scope M)
+- [x] **2.2 Job upload and status** (scope M)
+  - Done notes: needed new pins `python-multipart` and `httpx` (resolved in the pinned base image). Found by the tests: `extra={"filename": ...}` crashes logging because `filename` is a reserved LogRecord attribute (renamed `upload_name`). Spec decision: `sensitivity=""` is a 422, not the default, because FastAPI silently treats an empty form value as absent; the route reads the raw form value to catch it. Uppercase UUIDs are accepted for GET. Upload is streamed to `/tmp/vma-uploads/<job_id><ext>` in 1 MB chunks; size limit and media validation belong to Slice 3.
   - Description: `POST /v1/jobs` streams the upload to a temp file, validates `sensitivity` (422), creates a `queued` job and returns 202; `GET /v1/jobs/{id}` returns 200/404/422. Jobs repository writes only the `jobs` table.
   - Acceptance: REQ-API-01, 02, 04 and REQ-ERR-05 pass; error body uses the single error format.
   - Verify: `pytest tests/api/test_jobs.py`.

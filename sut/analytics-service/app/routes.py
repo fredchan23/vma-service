@@ -1,0 +1,101 @@
+"""Analytics service HTTP routes: job upload and status (REQ-API-01, 02)."""
+
+import logging
+import shutil
+from pathlib import Path, PurePath
+from typing import Annotated
+from uuid import UUID, uuid4
+
+import psycopg
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+
+from app import jobs_repo
+from app.errors import error_response
+from app.models import SENSITIVITIES, JobCreated, JobStatus
+from app.settings import get_settings
+
+log = logging.getLogger("analytics-service")
+router = APIRouter(prefix="/v1")
+
+MAX_FILENAME_LENGTH = 255
+
+
+def database_unavailable(exc: psycopg.Error, action: str, job_id: UUID | None = None):
+    log.error(
+        "database error while %s",
+        action,
+        extra={"job_id": str(job_id) if job_id else None, "error": str(exc)},
+    )
+    return error_response(503, "DATABASE_UNAVAILABLE", "Database is unavailable.")
+
+
+def safe_filename(name: str | None) -> str:
+    """Keep only the final path component of the client-supplied name."""
+    base = PurePath((name or "upload").replace("\\", "/")).name or "upload"
+    return base[:MAX_FILENAME_LENGTH]
+
+
+def save_upload(file: UploadFile, job_id: UUID) -> Path:
+    """Stream the upload to a temp file in chunks; the whole clip is never held in memory."""
+    directory = Path(get_settings().upload_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / f"{job_id}{Path(safe_filename(file.filename)).suffix.lower()[:10]}"
+    with target.open("wb") as out:
+        shutil.copyfileobj(file.file, out, length=1024 * 1024)
+    return target
+
+
+async def raw_sensitivity(request: Request) -> str | None:
+    """The sensitivity form value exactly as sent, or None if the field is absent.
+
+    FastAPI drops empty form values before they reach a parameter, so an empty string would
+    silently become the default. Starlette has already parsed and cached the form, so reading
+    it again here is free.
+    """
+    form = await request.form()
+    value = form.get("sensitivity")
+    return value if isinstance(value, str) else None
+
+
+@router.post("/jobs", status_code=202, response_model=JobCreated)
+def create_job(
+    file: Annotated[UploadFile, File()],
+    sent_sensitivity: Annotated[str | None, Depends(raw_sensitivity)],
+    # Declared only so OpenAPI documents the field; the value is read through raw_sensitivity.
+    sensitivity: Annotated[
+        str | None, Form(description="low, medium or high (default medium)")
+    ] = None,
+):
+    """Accept a video upload and queue a motion-analysis job."""
+    chosen = "medium" if sent_sensitivity is None else sent_sensitivity
+    if chosen not in SENSITIVITIES:
+        return error_response(
+            422,
+            "VALIDATION_ERROR",
+            f"sensitivity: must be one of {', '.join(SENSITIVITIES)}",
+        )
+    job_id = uuid4()
+    filename = safe_filename(file.filename)
+    path = save_upload(file, job_id)
+    try:
+        jobs_repo.create_job(job_id, filename, chosen)
+    except psycopg.Error as exc:
+        path.unlink(missing_ok=True)
+        return database_unavailable(exc, "creating job", job_id)
+    log.info(
+        "job queued",
+        extra={"job_id": str(job_id), "upload_name": filename, "sensitivity": chosen},
+    )
+    return JobCreated(job_id=job_id, status="queued")
+
+
+@router.get("/jobs/{job_id}", response_model=JobStatus)
+def get_job(job_id: UUID):
+    """Return a job's status and progress."""
+    try:
+        job = jobs_repo.get_job(job_id)
+    except psycopg.Error as exc:
+        return database_unavailable(exc, "reading job", job_id)
+    if job is None:
+        return error_response(404, "JOB_NOT_FOUND", f"No job {job_id}.")
+    return job

@@ -46,3 +46,13 @@ def compose(*args: str, timeout_s: float = 120.0) -> subprocess.CompletedProcess
         text=True,
         timeout=timeout_s,
     )
+
+
+CLIPS_DIR = REPO_ROOT / "tests" / "data" / "clips"
+
+
+def upload(client, clip: str = "single_box__mjpeg.avi", sensitivity: str | None = None, **kw):
+    """POST a committed clip to /v1/jobs; returns the httpx response."""
+    data = {} if sensitivity is None else {"sensitivity": sensitivity}
+    files = {"file": (clip, (CLIPS_DIR / clip).read_bytes(), "application/octet-stream")}
+    return client.post("/v1/jobs", files=files, data=data, **kw)

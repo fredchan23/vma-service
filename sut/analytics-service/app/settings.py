@@ -14,6 +14,7 @@ class Settings:
     database_url: str
     log_level: str = "INFO"
     db_connect_timeout_s: int = 2
+    upload_dir: str = "/tmp/vma-uploads"  # noqa: S108 - container-local scratch space
 
 
 @lru_cache
@@ -24,4 +25,5 @@ def get_settings() -> Settings:
         database_url=os.environ["DATABASE_URL"],
         log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
         db_connect_timeout_s=int(os.environ.get("DB_CONNECT_TIMEOUT_S", "2")),
+        upload_dir=os.environ.get("UPLOAD_DIR", "/tmp/vma-uploads"),  # noqa: S108
     )

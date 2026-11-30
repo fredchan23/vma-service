@@ -1,5 +1,6 @@
 # Analytics service runtime dependencies, fully pinned (resolved inside python:3.13-slim).
-# Direct: fastapi, uvicorn, psycopg[binary], opencv-python-headless, numpy.
+# Direct: fastapi, uvicorn, psycopg[binary], opencv-python-headless, numpy,
+# python-multipart (file uploads), httpx (event store client).
 # The rest are their transitive dependencies.
 #
 # OpenCV pin (REQ-DET-08): the wheel bundles its own FFmpeg, so decoding can change between
@@ -10,9 +11,12 @@
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
+certifi==2026.11.20
 click==8.5.1
 fastapi==0.165.0
 h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
 idna==3.20
 numpy==2.5.5
 opencv-python-headless==4.14.0.94
@@ -21,6 +25,7 @@ psycopg==3.3.9
 psycopg-binary==3.3.9
 pydantic==2.14.4
 pydantic_core==2.50.5
+python-multipart==0.0.34
 starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
