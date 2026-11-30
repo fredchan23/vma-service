@@ -111,7 +111,7 @@ Requirement IDs are stable. Every test carries its ID with `@pytest.mark.req("RE
 | ID | Requirement |
 | --- | --- |
 | REQ-DET-01 | Pipeline: decode, grayscale, blur, absolute difference from previous frame, threshold, dilate, find contours. A frame is a motion frame when any contour meets the minimum area. |
-| REQ-DET-02 | Sensitivity presets (threshold, min area px): low 40 / 2000, medium 25 / 800, high 15 / 300. Tuned once against synthetic clips, then frozen and recorded here. |
+| REQ-DET-02 | Sensitivity presets (threshold, min area px): low 40 / 2000, medium 25 / 800, high 15 / 300. Tuned once against synthetic clips, then frozen and recorded here. Frozen after the slice 1 measurement: all 50 clip files match exactly at these values (`docs/ground-truth-tiers.md`). |
 | REQ-DET-03 | Frame i is a motion frame when its difference from frame i-1 meets the minimum area. Frame 0 is never a motion frame. |
 | REQ-DET-04 | One event is one continuous motion segment. `start_frame` and `end_frame` are 0-based inclusive: the first and last frame flagged. A box visible in frames a..b and moving every frame gives start a and end b+1; if b is the final frame, end is N-1. |
 | REQ-DET-05 | Segments merge when `next.start - prev.end - 1 <= 4`. A one-frame segment is valid. |

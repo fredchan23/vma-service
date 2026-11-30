@@ -109,7 +109,8 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/unit/test_video_reader.py -m clips`.
   - Deps: 1.3. Files: `sut/analytics-service/app/video.py`, `tests/unit/test_video_reader.py`.
 
-- [ ] **1.7 Measurement harness and ground-truth tiers** (scope M)
+- [x] **1.7 Measurement harness and ground-truth tiers** (scope M)
+  - Done notes: measured 50 clip files x 3 sensitivities with the real reader and detector inside `test-tools`: all 50 are exact, including lossy H.264 CRF 23 (flat synthetic clips survive compression), so no tolerant tier exists yet and the 2-frame path is exercised only by the code, not by data. Presets frozen as in the spec and noted under REQ-DET-02. `measure-clips.sh --check` passes; `pytest -m clips` passes on the host (261) and in the container (261). New CI job `ground-truth` regenerates clips, runs `git diff --exit-code -- tests/data`, then `measure-clips.sh --check`; it is unproven until pushed. Windows host decoding matches the container, so there is no host-versus-container codec drift to worry about with this clip set.
   - Description: `measure_clips.py` runs reader plus detector for every clip and sensitivity inside `test-tools`, compares with `expected.json`, and writes a table of clip, codec, match status and max frame delta to `docs/ground-truth-tiers.md` and machine-readable `tests/data/tiers.json`. Tests read `tiers.json`: zero tolerance for exact clips, +/-2 for the rest. `--check` fails if results change.
   - Acceptance: table committed; exact clips asserted at 0 tolerance; every other clip at 2; frozen sensitivity values recorded under REQ-DET-02; CI runs `measure-clips.sh --check`.
   - Verify: `bash scripts/measure-clips.sh` then `bash scripts/measure-clips.sh --check`; `pytest tests/unit -m clips` passes on host and in container.
