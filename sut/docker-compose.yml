@@ -1,0 +1,58 @@
+# Video Motion Analytics SUT. Run from the repo root with scripts/up.sh, or:
+#   docker compose -f sut/docker-compose.yml up -d --build --wait
+name: vma
+
+services:
+  postgres:
+    # Pinned by digest so every machine and CI run uses the same database image.
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment:
+      POSTGRES_DB: vma
+      POSTGRES_USER: vma_admin
+      POSTGRES_PASSWORD: vma_admin_dev   # local test fixture, not a secret
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      # Exposed in the test environment so SQL validation tests can connect directly.
+      # Bound to loopback only: the roles use fixed development passwords.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vma_admin -d vma"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  analytics:
+    build: ./analytics-service
+    environment:
+      DATABASE_URL: postgresql://analytics_rw:analytics_rw_dev@postgres:5432/vma
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # The slim image has no curl; urlopen raises on a non-2xx status, failing the check.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  event-store:
+    build: ./event-store
+    environment:
+      DATABASE_URL: postgresql://store_rw:store_rw_dev@postgres:5432/vma
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      # Internal service, but its port stays exposed (loopback only) so it can be tested directly.
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      # The slim image has no curl; urlopen raises on a non-2xx status, failing the check.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

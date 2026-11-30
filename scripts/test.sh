@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Run the test suite and write HTML reports to reports/.
+# Usage: bash scripts/test.sh [unit|fast|fault|all] [extra pytest args]   (default: fast)
+#   unit   tests/unit only; needs no running services
+#   fast   everything except fault-injection, UI and performance tests (starts the stack if needed)
+#   fault  fault-injection tests only (kill containers; leaves the stack running afterwards)
+#   all    fast, then fault
+# Performance (Locust) and UI (Playwright) runs have their own commands (see SPEC.md).
+set -euo pipefail
+
+export MSYS_NO_PATHCONV=1
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+mode="${1:-fast}"
+[ $# -gt 0 ] && shift
+
+if [ -x .venv/Scripts/python ]; then PY=.venv/Scripts/python
+elif [ -x .venv/bin/python ]; then PY=.venv/bin/python
+else
+  echo "test: no .venv found; run 'bash scripts/setup.sh' first." >&2
+  exit 1
+fi
+
+ensure_stack() {
+  if ! bash scripts/healthcheck.sh >/dev/null 2>&1; then
+    echo "test: stack is not healthy; starting it"
+    bash scripts/up.sh
+  fi
+}
+
+html() { echo --html="reports/$1" --self-contained-html; }
+
+run_unit()  { "$PY" -m pytest tests/unit $(html unit-report.html) "$@"; }
+run_fast()  { ensure_stack; "$PY" -m pytest tests -m "not fault and not ui and not perf" $(html report.html) "$@"; }
+run_fault() { ensure_stack; "$PY" -m pytest tests -m fault $(html fault-report.html) "$@"; }
+
+case "$mode" in
+  unit)  run_unit "$@" ;;
+  fast)  run_fast "$@" ;;
+  fault) run_fault "$@" ;;
+  all)   run_fast "$@"; run_fault "$@" ;;
+  *)     echo "usage: bash scripts/test.sh [unit|fast|fault|all] [pytest args]" >&2; exit 2 ;;
+esac

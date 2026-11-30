@@ -1,0 +1,16 @@
+# Tooling configuration only. Each service pins its own runtime dependencies in
+# its requirements.txt; the test suite pins its tools in tests/requirements.txt.
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# Newer ruff also formats Python code fences inside Markdown; the spec and plan hold
+# illustrative snippets, so keep prose documents out of lint and format runs.
+extend-exclude = ["docs", "tasks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# Both services keep their code in a package named `app` (sut/<service>/app).
+known-first-party = ["app"]

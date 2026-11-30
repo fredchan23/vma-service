@@ -1,0 +1,328 @@
+# Task List: Video Motion Analytics SUT and Test Portfolio
+
+Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-truth clip) before the implementation in every task. Tag every test with `@pytest.mark.req("REQ-...")`. Scope: XS 1 file, S 1-2, M 3-5.
+
+---
+
+## Slice 0: Foundation
+
+- [ ] **0.1 Repo hygiene files** (scope S)
+  - Description: Add `.gitattributes`, `.gitignore`, ruff config and a README stub. `git init` is performed only after you approve it (spec: ask first).
+  - Acceptance: `*.sh text eol=lf` rule exists; `reports/`, venvs, `__pycache__`, `.env` are ignored; ruff config sets line length 100; README stub names the project.
+  - Verify: `git check-attr eol scripts/up.sh` prints `eol: lf` (after 0.5); `ruff check .` passes on an empty tree.
+  - Deps: none. Files: `.gitattributes`, `.gitignore`, `pyproject.toml`, `README.md`.
+
+- [x] **0.2 Postgres schema and compose skeleton** (scope M)
+  - Description: `db/init.sql` creates schemas `analytics` and `store`, tables `jobs` and `events` (index on `events.job_id`), roles `analytics_rw`, `store_rw`, and read-only `test_ro`. Compose defines Postgres 16 pinned by digest with a healthcheck and the exposed port.
+  - Acceptance: each service role can write only its own table; `test_ro` can read both and write neither; Postgres reports healthy.
+  - Verify: `docker compose -f sut/docker-compose.yml up -d --wait postgres`, then `psql` checks of role privileges (insert as wrong role fails).
+  - Deps: 0.1. Files: `sut/db/init.sql`, `sut/docker-compose.yml`.
+
+- [x] **0.3 Event store skeleton** (scope M)
+  - Description: FastAPI app with settings from env, JSON logging and `GET /health` (200 with DB reachability, 503 otherwise). Dockerfile on a digest-pinned `python:3.13-slim`; pinned `requirements.txt` (psycopg 3).
+  - Acceptance: service joins compose and becomes healthy; `/docs` is served; log lines are JSON.
+  - Verify: `bash`/`curl localhost:8001/health` returns 200; stop Postgres and it returns 503; `ruff check .`.
+  - Deps: 0.2. Files: `sut/event-store/app/main.py`, `app/settings.py`, `app/logging.py`, `Dockerfile`, `requirements.txt`.
+
+- [x] **0.4 Analytics service skeleton (opencv pin)** (scope M)
+  - Description: Same skeleton for the analytics service on port 8000. Resolve and pin exact `opencv-python-headless` and `numpy` versions that have wheels for Python 3.13 (`pip index versions`, then install in a 3.13 container), and record the choice in the requirements file header.
+  - Acceptance: healthy in compose; `/docs` served; `cv2.__version__` in the container equals the pin; `cv2.setNumThreads(1)` is applied at startup.
+  - Verify: `docker compose exec analytics python -c "import cv2; print(cv2.__version__)"` equals the pin; `curl localhost:8000/health` is 200.
+  - Deps: 0.2. Files: `sut/analytics-service/app/main.py`, `app/settings.py`, `app/logging.py`, `Dockerfile`, `requirements.txt`.
+
+- [x] **0.5 Run scripts and Makefile** (scope M)
+  - Description: `up.sh`, `down.sh`, `logs.sh`, `healthcheck.sh` and a Makefile that only calls them. Executable bit set in git; `MSYS_NO_PATHCONV=1` where Docker mounts need it.
+  - Acceptance: `bash scripts/up.sh` brings all three containers healthy in under 60 s (REQ-OPS-05); `healthcheck.sh` exits non-zero if anything is unhealthy; `make up` calls the same scripts.
+  - Verify: `bash scripts/up.sh && bash scripts/healthcheck.sh`; `git ls-files -s scripts/*.sh` shows mode 100755 (after `git update-index --chmod=+x scripts/*.sh`).
+  - Deps: 0.3, 0.4. Files: `scripts/up.sh`, `scripts/down.sh`, `scripts/logs.sh`, `scripts/healthcheck.sh`, `sut/Makefile`.
+
+- [x] **0.6 Test infrastructure** (scope M; host venv and CI use Python 3.13, same as the SUT)
+  - Done notes: added `tests/unit/test_opencv_pins_match.py` and a `unit` mode in `test.sh` (no stack needed); `conftest.py` also enforces that every test has a valid `REQ-` ID from the spec and adds a Requirement column to the HTML report. Task 1.1 must add `tests/tools/requirements.txt` to `PIN_FILES` in the pin test.
+  - Description: `tests/requirements.txt` (pytest, pytest-cov, pytest-html, pytest-timeout, httpx, psycopg, locust, pytest-playwright, ruff; opencv and numpy pinned equal to the SUT), `scripts/setup.sh`, `scripts/test.sh [fast|fault|all]`, `pytest.ini` with markers (`req`, `fault`, `slow`, `perf`, `clips`) and a `conftest.py` with base URL fixtures and a deadline-based polling helper.
+  - Acceptance: `setup.sh` builds a venv; `test.sh fast` runs and writes `reports/report.html`; unit test `test_opencv_pins_match` fails if SUT and test-tools pins differ.
+  - Verify: `bash scripts/setup.sh && bash scripts/test.sh fast`; the pin test passes.
+  - Deps: 0.4, 0.5. Files: `tests/requirements.txt`, `scripts/setup.sh`, `scripts/test.sh`, `pytest.ini`, `tests/conftest.py`.
+
+- [x] **0.7 Smoke test and container-kill probe** (scope S)
+  - Done notes: also added `tests/helpers.py` (`wait_until`, `compose`); `wait_until` moved there from `conftest.py`. Test URLs default to `127.0.0.1`, not `localhost` (about 2 s saved per new connection on Windows). Probe passed 5 of 5 locally (about 6 s each).
+  - Description: Smoke test hits both `/health` endpoints. Probe test stops and restarts the event-store container with the Docker CLI and asserts the service is unreachable then healthy again.
+  - Acceptance: both tests pass locally; probe is marked `fault`; each carries REQ-OPS-01 or REQ-OPS-05.
+  - Verify: `pytest tests/api/test_smoke.py` and `pytest tests/fault/test_probe.py -m fault`.
+  - Deps: 0.6. Files: `tests/api/test_smoke.py`, `tests/fault/test_probe.py`.
+
+- [ ] **0.8 CI v1 and 10x reliability run** (scope S, needs your approval to push)
+  - Description: `ci.yml` with jobs `lint`, `fast` (compose up --wait, smoke) and `fault` (probe). Create the public GitHub repository, push, and run the probe 10 times via a manual repeat to measure reliability.
+  - Acceptance: CI green on push; 10 of 10 probe runs pass (otherwise root-cause before continuing); HTML report uploaded as an artifact.
+  - Verify: Actions tab shows green; artifact downloads and opens.
+  - Deps: 0.7. Files: `.github/workflows/ci.yml`.
+
+### Checkpoint 0 (after 0.1 to 0.8)
+- [ ] `docker compose up --wait` is healthy in under 60 s locally and in CI
+- [ ] Smoke test and kill probe are green on CI, 10 of 10 repeats
+- [ ] `ruff check .` clean; scripts run in Git Bash and CI
+- [ ] Review with you before Slice 1
+
+---
+
+## Slice 1: Oracle and detector
+
+- [ ] **1.1 `test-tools` image and `gen-clips.sh`** (scope S)
+  - Description: `tests/tools/Dockerfile` on `python:3.13-slim` pinned by digest, `apt-get install ffmpeg`, pinned `opencv-python-headless` and `numpy`. `gen-clips.sh` builds the image and runs generation with the repo mounted (`MSYS_NO_PATHCONV=1`).
+  - Acceptance: image builds on Windows and in CI; `ffmpeg -version` and `cv2.__version__` print; the build records the `ffmpeg -version` line for the manifest.
+  - Verify: `docker run --rm test-tools ffmpeg -version`; `docker run --rm test-tools python -c "import cv2; print(cv2.__version__)"` equals the SUT pin.
+  - Deps: 0.4. Files: `tests/tools/Dockerfile`, `tests/tools/requirements.txt`, `scripts/gen-clips.sh`.
+
+- [ ] **1.2 Clip definitions and independent oracle** (scope M)
+  - Description: `clips.yaml` defines each clip (id, resolution, fps, frame count, visible segments, box size and speed). `expected.py` computes expected events from these definitions using REQ-DET-04/05/07, independently of SUT code. The oracle has its own unit tests.
+  - Acceptance: oracle tests cover b+1 end rule, end-of-clip rule, merge at gap 4 vs 5, one-frame segment, box at frame 0, ms half-up rounding at odd fps.
+  - Verify: `pytest tests/unit/test_expected_oracle.py` passes.
+  - Deps: 0.6. Files: `tests/data/clips.yaml`, `tests/data/expected.py`, `tests/unit/test_expected_oracle.py`.
+
+- [ ] **1.3 Candidate clip matrix and `expected.json`** (scope M)
+  - Description: Generator (inside `test-tools`) renders every clip in each candidate codec: high-quality MJPEG AVI, uncompressed AVI, lossless H.264 (`-qp 0`), lossy H.264 (CRF 23). Required clips: single box; gap greater than 4; gap of 4 or less; one-frame segment; box at frame 0; box to the final frame; stationary box; detected at high but not at low; odd resolution; odd frame rates (29.97, 24, 60). Writes `expected.json` and a manifest (ffmpeg version, SHA-256).
+  - Acceptance: every clip decodes in the container; `expected.json` agrees with the oracle; box size and speed clear min area for the intended sensitivity.
+  - Verify: `bash scripts/gen-clips.sh` is repeatable; `gen-clips.sh --check` passes on a second run.
+  - Deps: 1.1, 1.2. Files: `tests/data/generate_clips.py`, `tests/data/expected.json`, `tests/data/manifest.json`, `scripts/gen-clips.sh` (update).
+
+- [ ] **1.4 Detector core (motion frames)** (scope S)
+  - Description: Pure `detector.py` function that turns frames into motion flags: grayscale, blur, absolute difference, threshold, dilate, contours, min area; sensitivity presets in `presets.py`. Frame 0 is never motion.
+  - Acceptance: REQ-DET-01/02/03 unit tests on NumPy frames pass, including threshold and min-area boundaries.
+  - Verify: `pytest tests/unit/test_detector_core.py`.
+  - Deps: 0.6. Files: `sut/analytics-service/app/detector.py`, `app/presets.py`, `tests/unit/test_detector_core.py`.
+
+- [ ] **1.5 Detector segments, merge, bbox, timestamps** (scope S)
+  - Description: Build segments from motion flags, merge when `next.start - prev.end - 1 <= 4`, compute union bbox (REQ-DET-06) and `start_ms`/`end_ms` with `floor(frame * 1000 / fps + 0.5)`.
+  - Acceptance: REQ-DET-04..07 unit tests pass; one-frame segment valid; frame timestamps not durations.
+  - Verify: `pytest tests/unit/test_detector_segments.py --cov=sut/analytics-service/app/detector --cov-branch`.
+  - Deps: 1.4, 1.2. Files: `app/detector.py`, `tests/unit/test_detector_segments.py`.
+
+- [ ] **1.6 Video reader** (scope S)
+  - Description: Thin `video.py` that opens a file with OpenCV, exposes `fps`, `width`, `height`, expected frame count, and yields frames; sets `cv2.setNumThreads(1)`. No detection logic.
+  - Acceptance: reads each supported clip; reports fps as OpenCV does; yields exactly the frames present.
+  - Verify: `pytest tests/unit/test_video_reader.py -m clips`.
+  - Deps: 1.3. Files: `sut/analytics-service/app/video.py`, `tests/unit/test_video_reader.py`.
+
+- [ ] **1.7 Measurement harness and ground-truth tiers** (scope M)
+  - Description: `measure_clips.py` runs reader plus detector for every clip and sensitivity inside `test-tools`, compares with `expected.json`, and writes a table of clip, codec, match status and max frame delta to `docs/ground-truth-tiers.md` and machine-readable `tests/data/tiers.json`. Tests read `tiers.json`: zero tolerance for exact clips, +/-2 for the rest. `--check` fails if results change.
+  - Acceptance: table committed; exact clips asserted at 0 tolerance; every other clip at 2; frozen sensitivity values recorded under REQ-DET-02; CI runs `measure-clips.sh --check`.
+  - Verify: `bash scripts/measure-clips.sh` then `bash scripts/measure-clips.sh --check`; `pytest tests/unit -m clips` passes on host and in container.
+  - Deps: 1.3, 1.5, 1.6. Files: `tests/tools/measure_clips.py`, `scripts/measure-clips.sh`, `tests/data/tiers.json`, `docs/ground-truth-tiers.md`, `tests/unit/test_ground_truth.py`.
+
+### Checkpoint 1 (after 1.1 to 1.7)
+- [ ] Tier table recorded; assertion tolerances follow it
+- [ ] Detector branch coverage meets the 95% target
+- [ ] Same clips and results on Windows and CI (`--check` green)
+- [ ] Review with you before Slice 2
+
+---
+
+## Slice 2: Happy path
+
+- [ ] **2.1 Event store endpoints** (scope M)
+  - Description: `POST /v1/events` (batch, one transaction, idempotent on `event_id` with `ON CONFLICT DO NOTHING`, 422 on invalid body including `start_frame > end_frame`) and `GET /v1/events?job_id=` with `limit`/`offset`, 422 on missing or malformed id. Tests first, directly against port 8001.
+  - Acceptance: REQ-STORE-01..05 pass, including a repeated batch leaving the row count unchanged.
+  - Verify: `pytest tests/api/test_event_store.py`.
+  - Deps: 0.6. Files: `sut/event-store/app/routes.py`, `app/models.py`, `app/repo.py`, `tests/api/test_event_store.py`.
+
+- [ ] **2.2 Job upload and status** (scope M)
+  - Description: `POST /v1/jobs` streams the upload to a temp file, validates `sensitivity` (422), creates a `queued` job and returns 202; `GET /v1/jobs/{id}` returns 200/404/422. Jobs repository writes only the `jobs` table.
+  - Acceptance: REQ-API-01, 02, 04 and REQ-ERR-05 pass; error body uses the single error format.
+  - Verify: `pytest tests/api/test_jobs.py`.
+  - Deps: 0.4. Files: `sut/analytics-service/app/routes.py`, `app/jobs_repo.py`, `app/errors.py`, `app/models.py`, `tests/api/test_jobs.py`.
+
+- [ ] **2.3 Job runner** (scope M)
+  - Description: Background task runs reader plus detector, honours `PER_FRAME_DELAY_MS`, updates `frames_processed`, limits concurrency with `MAX_CONCURRENT_JOBS` (default 4, extras stay `queued`), generates `event_id`s, posts one batch to the event store, marks `done`.
+  - Acceptance: a valid clip ends `done`; `fps`, `width`, `height` stored; no events if the job fails; log lines carry `job_id`.
+  - Verify: `pytest tests/api/test_runner.py` using exact-tier clips.
+  - Deps: 1.7, 2.1, 2.2. Files: `app/runner.py`, `app/store_client.py`, `app/jobs_repo.py` (update), `tests/api/test_runner.py`.
+
+- [ ] **2.4 Events via analytics service** (scope S)
+  - Description: `GET /v1/jobs/{id}/events` with paging (`limit` 1 to 500, default 50; `offset` at least 0), ordered by `start_frame`; 404 unknown; 409 `JOB_NOT_DONE`; 422 bad params. OpenAPI served on both services.
+  - Acceptance: REQ-API-03 and REQ-API-05 pass.
+  - Verify: `pytest tests/api/test_job_events.py`.
+  - Deps: 2.3. Files: `app/routes.py` (update), `tests/api/test_job_events.py`.
+
+- [ ] **2.5 Black-box happy-path tests and SQL validation** (scope M)
+  - Description: Upload each exact-tier clip, wait for `done`, and assert API output equals `expected.json`; SQL tests connect as `test_ro` and assert API output, `events` rows and `expected.json` agree, and that job metadata matches the clip.
+  - Acceptance: three-way equality for all clips and both sensitivities used; lossy clips within 2 frames per `tiers.json`.
+  - Verify: `pytest tests/api/test_happy_path.py tests/sql -m "not fault"`.
+  - Deps: 2.4. Files: `tests/api/test_happy_path.py`, `tests/sql/test_three_way.py`, `tests/conftest.py` (update).
+
+- [ ] **2.6 Report publishing to GitHub Pages** (scope S, needs your approval to enable Pages)
+  - Description: CI uploads `reports/` and deploys the pytest-html report and coverage to GitHub Pages.
+  - Acceptance: report URL reachable in two clicks from the README stub; badge shows build status.
+  - Verify: open the Pages URL after a push to main.
+  - Deps: 2.5. Files: `.github/workflows/ci.yml` (update), `README.md` (update).
+
+### Checkpoint 2 (after 2.1 to 2.6)
+- [ ] Valid clip returns 202, reaches `done`, and events match exactly (or within tolerance for lossy clips)
+- [ ] SQL three-way validation green; report published
+- [ ] Review with you before Slice 3
+
+---
+
+## Slice 3: Error table and boundaries
+
+- [ ] **3.1 Bad-input clip generator** (scope S)
+  - Description: In `test-tools`, generate zero-byte, not-a-video text, corrupt-header, truncated MP4 and AVI (valid header, broken tail), unsupported codec/container, oversized (above `MAX_UPLOAD_MB`), over 1080p, and over 60 s files.
+  - Acceptance: each file exists with documented properties; truncated files open with a valid header but short frame count.
+  - Verify: `bash scripts/gen-clips.sh` regenerates them; `--check` passes.
+  - Deps: 1.3. Files: `tests/data/generate_bad_inputs.py`, `tests/data/manifest.json` (update), `scripts/gen-clips.sh` (update).
+
+- [ ] **3.2 Upload validation (REQ-ERR-01 to 05, 10)** (scope M)
+  - Description: Streamed size check (413 `FILE_TOO_LARGE`, no buffering of the full body), then empty (400 `EMPTY_FILE`), then probe (400 `INVALID_MEDIA`, 400 `UNSUPPORTED_FORMAT`, over-limit 400 `UNSUPPORTED_FORMAT`). No job row on any of these.
+  - Acceptance: every row returns the specified status and code; jobs table row count unchanged (checked with SQL).
+  - Verify: `pytest tests/api/test_upload_errors.py`.
+  - Deps: 3.1, 2.2. Files: `app/routes.py`, `app/video.py`, `app/errors.py`, `tests/api/test_upload_errors.py`.
+
+- [ ] **3.3 Truncated video (REQ-ERR-06)** (scope S)
+  - Description: Compare `CAP_PROP_FRAME_COUNT` with frames actually read; mismatch fails the job with `DECODE_ERROR` and stores no events.
+  - Acceptance: truncated MP4 and AVI end `failed` with `DECODE_ERROR`; zero event rows.
+  - Verify: `pytest tests/api/test_truncated.py tests/sql/test_no_partial_events.py`.
+  - Deps: 3.1, 2.3. Files: `app/runner.py`, `tests/api/test_truncated.py`, `tests/sql/test_no_partial_events.py`.
+
+- [ ] **3.4 Event store retries (REQ-ERR-07)** (scope S)
+  - Description: Store client retries 3 times with 1 s, 2 s, 4 s (configurable through `STORE_RETRIES`, `STORE_BACKOFF_BASE_S`), then job `failed`, `STORE_UNAVAILABLE`.
+  - Acceptance: unit test checks the schedule is 1, 2, 4 by default; API test with a tiny backoff ends `failed` with the right code.
+  - Verify: `pytest tests/unit/test_store_client.py tests/api/test_store_unavailable.py`.
+  - Deps: 2.3. Files: `app/store_client.py`, `tests/unit/test_store_client.py`, `tests/api/test_store_unavailable.py`.
+
+- [ ] **3.5 Startup sweep and health 503 (REQ-ERR-08, REQ-OPS-01)** (scope S)
+  - Description: On startup, jobs left in `processing` become `failed`/`INTERRUPTED`. `/health` returns 503 when the database is unreachable (both services).
+  - Acceptance: seeded `processing` row is swept on restart; health returns 503 with DB down (verified in Slice 4 with a real kill; here with a bad `DATABASE_URL`).
+  - Verify: `pytest tests/api/test_startup_sweep.py tests/api/test_health.py`.
+  - Deps: 2.3. Files: `app/main.py`, `app/jobs_repo.py`, `tests/api/test_startup_sweep.py`, `tests/api/test_health.py`.
+
+- [ ] **3.6 Boundary, tier and concurrency tests** (scope M)
+  - Description: Paging boundaries (limit 1, 500, 501, offset 0, -1), sensitivity values, malformed ids, every tiered clip through the API, 4 concurrent jobs without errors, and a fifth job staying `queued`.
+  - Acceptance: all pass; odd resolution and odd fps clips match their tier.
+  - Verify: `pytest tests/api -m "not fault"`.
+  - Deps: 3.2 to 3.5, 2.5. Files: `tests/api/test_boundaries.py`, `tests/api/test_concurrency.py`, `tests/api/test_tiers.py`.
+
+### Checkpoint 3 (after 3.1 to 3.6)
+- [ ] Every row of the error table (REQ-ERR-01..10) returns the specified status and code
+- [ ] Fast suite green on CI with coverage report
+- [ ] Review with you before Slice 4
+
+---
+
+## Slice 4: Fault injection
+
+- [ ] **4.1 Docker helpers and fault stack** (scope S)
+  - Description: `docker-compose.fault.yml` override sets `PER_FRAME_DELAY_MS` so jobs run long enough; helpers in `conftest.py` to stop, kill, start containers and wait for health; `test.sh fault` brings the fault stack up.
+  - Acceptance: helpers have deadline-based waits (no sleeps); fault stack reaches healthy.
+  - Verify: `bash scripts/test.sh fault` runs the probe from 0.7 on the new stack.
+  - Deps: 3.5. Files: `sut/docker-compose.fault.yml`, `tests/conftest.py`, `scripts/test.sh`.
+
+- [ ] **4.2 Kill event store mid-job** (scope S)
+  - Description: Start a delayed job, stop the event store, and assert the job ends `failed` with `STORE_UNAVAILABLE`, not hung, and no events stored.
+  - Acceptance: job reaches `failed` within the retry budget; SQL shows zero events; analytics `/health` still 200.
+  - Verify: `pytest tests/fault/test_kill_event_store.py -m fault`.
+  - Deps: 4.1, 3.4. Files: `tests/fault/test_kill_event_store.py`.
+
+- [ ] **4.3 Kill Postgres mid-job** (scope S)
+  - Description: Start a delayed job, kill Postgres, and record behaviour per REQ-ERR-09: both `/health` endpoints return 503, status writes retry then log `STATUS_WRITE_FAILED`; after Postgres returns, services recover and the job state is observed.
+  - Acceptance: documented outcome matches REQ-ERR-09 or the difference is recorded as a finding with evidence (logs, timestamps).
+  - Verify: `pytest tests/fault/test_kill_postgres.py -m fault`.
+  - Deps: 4.1. Files: `tests/fault/test_kill_postgres.py`.
+
+- [ ] **4.4 Restart analytics mid-job, and the RCA** (scope M)
+  - Description: Kill the analytics container mid-job, restart it, and assert the startup sweep marks the job `INTERRUPTED` with no partial events. Write `docs/rca/RCA-001-*.md` covering tasks 4.2 to 4.4: for each finding, state whether the SUT behaved as specified or differed, with evidence and recommended action.
+  - Acceptance: restart test green; RCA exists, is short, and labels each finding as specified or differing.
+  - Verify: `pytest tests/fault -m fault`; read the RCA once end to end.
+  - Deps: 4.2, 4.3. Files: `tests/fault/test_restart_mid_job.py`, `docs/rca/RCA-001.md`.
+
+### Checkpoint 4 (after 4.1 to 4.4)
+- [ ] Stopping the event store mid-job ends the job `failed`, not hung
+- [ ] Postgres outage handled per REQ-ERR-09 and documented in the RCA
+- [ ] Fault job runs green in CI; any flaky test is understood, not just retried
+- [ ] Review with you before Slice 5
+
+---
+
+## Slice 5: Planted faults
+
+- [ ] **5.1 Faults registry** (scope S)
+  - Description: `faults.py` parses `FAULTS`, validates names against a single registry, and fails startup loudly on unknown names. Empty means correct behaviour. Compose passes `FAULTS` through.
+  - Acceptance: REQ-FLT-01 and REQ-FLT-02 (empty case) tests pass.
+  - Verify: `pytest tests/unit/test_faults_registry.py`; start with `FAULTS=bogus` and the container exits non-zero.
+  - Deps: 4.4 (suite is green). Files: `sut/analytics-service/app/faults.py`, `tests/unit/test_faults_registry.py`, `sut/docker-compose.yml` (update).
+
+- [ ] **5.2 Detection faults** (scope S)
+  - Description: Add flags such as off-by-one `end_frame`, wrong ms rounding, and merge gap 5. Each is a small guarded change, off by default. Do not read or edit the tests while planting.
+  - Acceptance: with `FAULTS` empty the suite is unchanged and green; each flag changes output in the documented way.
+  - Verify: `pytest tests/unit tests/api` with `FAULTS` empty stays green.
+  - Deps: 5.1. Files: `app/detector.py`, `app/faults.py`.
+
+- [ ] **5.3 Pipeline faults** (scope S)
+  - Description: Add flags such as dropped last event, duplicate event on retry (idempotency bypassed), and `frames_processed` not updated.
+  - Acceptance: default behaviour unchanged; each flag documented in code comment pointing to REQ-FLT-02.
+  - Verify: full fast suite green with `FAULTS` empty.
+  - Deps: 5.1. Files: `app/runner.py`, `app/store_client.py`, `app/faults.py`.
+
+- [ ] **5.4 Matrix workflow, score and catalogue** (scope M)
+  - Description: `faults-matrix.yml` runs the fast suite once per flag and expects at least one failure; it computes found-versus-planted and publishes it. Only now write `docs/faults.md` and add the score to the README.
+  - Acceptance: clean run green; each planted flag caught by at least one test (or recorded as a gap with a new test written from the spec, not from the flag).
+  - Verify: workflow output shows N of N caught; `docs/faults.md` exists.
+  - Deps: 5.2, 5.3. Files: `.github/workflows/faults-matrix.yml`, `docs/faults.md`, `README.md` (update).
+
+### Checkpoint 5 (after 5.1 to 5.4)
+- [ ] With `FAULTS` empty CI is green; with each flag at least one test fails
+- [ ] Score published
+- [ ] Review with you before Slice 6
+
+---
+
+## Slice 6: Performance
+
+- [ ] **6.1 `/metrics`** (scope S)
+  - Description: Prometheus text endpoint on the analytics service: request count and latency histogram, jobs by status, frames processed (REQ-OPS-04).
+  - Acceptance: endpoint returns 200 and counters move after a job.
+  - Verify: `pytest tests/api/test_metrics.py`.
+  - Deps: 3.6. Files: `app/metrics.py`, `app/main.py`, `tests/api/test_metrics.py`.
+
+- [ ] **6.2 Locust scenarios and workflow** (scope M)
+  - Description: Locust user: upload clip, poll to `done`, fetch events. Include a 30 s 720p clip generated in `test-tools` for the real-time check, and a 4-user run. Separate `perf.yml` (manual and nightly) that publishes the HTML and a short numbers table; never gates CI.
+  - Acceptance: 4 concurrent jobs complete without errors; throughput and latency numbers recorded in `docs/perf/`.
+  - Verify: `locust -f tests/perf/locustfile.py --headless -u 4 -r 1 -t 60s --host http://localhost:8000 --html reports/perf.html`.
+  - Deps: 6.1. Files: `tests/perf/locustfile.py`, `tests/data/generate_clips.py` (update), `.github/workflows/perf.yml`, `docs/perf/results.md`.
+
+### Checkpoint 6 (after 6.1 to 6.2)
+- [ ] Perf numbers published; no errors at 4 concurrent jobs
+- [ ] Review with you before Slice 7
+
+---
+
+## Slice 7: UI and README
+
+- [ ] **7.1 Results page** (scope S)
+  - Description: `GET /ui/jobs/{id}` returns server-rendered HTML (plain Python, `html.escape`, no new dependency) showing status, failure code, and an events table.
+  - Acceptance: done job shows events; failed job shows its failure code; unknown id shows a not-found state.
+  - Verify: `pytest tests/api/test_ui_page.py`.
+  - Deps: 2.4. Files: `app/ui.py`, `app/main.py`, `tests/api/test_ui_page.py`.
+
+- [ ] **7.2 Playwright tests and CI job** (scope S)
+  - Description: Two Playwright tests (done job renders events; failed job renders failure code). CI job runs `playwright install --with-deps chromium` and uploads the report.
+  - Acceptance: both tests green on CI; HTML report attached.
+  - Verify: `pytest tests/ui --html=reports/ui-report.html --self-contained-html`.
+  - Deps: 7.1. Files: `tests/ui/test_results_page.py`, `.github/workflows/ci.yml` (update).
+
+- [ ] **7.3 README and portfolio polish** (scope S)
+  - Description: README top: CI badge, link to report, link to RCA, found-versus-planted score, ground-truth tier table, how to run (`scripts/` and `make`). Note that UI tests use Playwright (job description named Selenium). SUT-level README covers run, config and API.
+  - Acceptance: a reviewer reaches the report and RCA within two clicks.
+  - Verify: ask one other person to find both from the README.
+  - Deps: 5.4, 6.2, 7.2. Files: `README.md`, `sut/README.md`.
+
+### Checkpoint 7 (after 7.1 to 7.3)
+- [ ] All acceptance criteria in the spec are met
+- [ ] Review with you
+
+---
+
+## Slice 8: Stretch
+
+- [ ] **8.1 Schema checks on the service seam** (scope S)
+  - Description: One or two schema checks (for example, Schemathesis or JSON-schema assertions) on `POST /v1/events` and the analytics events response, to speak to the microservices line in the job description.
+  - Acceptance: checks run in CI and pass; scope stays at two checks.
+  - Verify: `pytest tests/api/test_schema_checks.py`.
+  - Deps: 7.3. Files: `tests/api/test_schema_checks.py`, `tests/requirements.txt` (adds a dependency: ask first).

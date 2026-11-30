@@ -1,0 +1,14 @@
+# Normalise text files, but force LF where a CRLF checkout would break Linux
+# containers, CI or make (shell scripts, Dockerfiles, SQL, compose files, Makefile).
+* text=auto
+
+*.sh text eol=lf
+Dockerfile text eol=lf
+Dockerfile.* text eol=lf
+*.sql text eol=lf
+docker-compose*.yml text eol=lf
+Makefile text eol=lf
+
+# Committed ground-truth clips must never be altered by line-ending conversion.
+*.mp4 binary
+*.avi binary

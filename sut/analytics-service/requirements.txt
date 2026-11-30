@@ -1,0 +1,27 @@
+# Analytics service runtime dependencies, fully pinned (resolved inside python:3.13-slim).
+# Direct: fastapi, uvicorn, psycopg[binary], opencv-python-headless, numpy.
+# The rest are their transitive dependencies.
+#
+# OpenCV pin (REQ-DET-08): the wheel bundles its own FFmpeg, so decoding can change between
+# releases. opencv-python-headless and numpy MUST be identical in tests/tools/requirements.txt
+# and tests/requirements.txt; a unit test (task 0.6) fails if they differ.
+# 4.14.0.94 is the latest 4.x release with a Python 3.13 wheel (bundles FFmpeg avcodec 62.28).
+# The newer 5.1.0.95 line was available but is a new major version; revisit deliberately.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+fastapi==0.165.0
+h11==0.16.0
+idna==3.20
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+opentelemetry-api==1.45.2
+psycopg==3.3.9
+psycopg-binary==3.3.9
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.55.0
