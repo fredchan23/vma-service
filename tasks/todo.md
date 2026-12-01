@@ -243,11 +243,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 4.1, 3.4. Files: `tests/fault/test_kill_event_store.py`.
   - Done notes: four tests on a job killed part way through. Ends `failed`/`STORE_UNAVAILABLE`, four attempts with logged sleeps 1.00/2.00/4.00 s, zero events, analytics /health 200. First run measured 29.0 s from kill to failed (each attempt costs ~4 s of DNS failure on top of the sleeps), so the bound is backoff + 4 x STORE_TIMEOUT_S + clip remainder. See RCA-001 finding 1.
 
-- [ ] **4.3 Kill Postgres mid-job** (scope S)
+- [x] **4.3 Kill Postgres mid-job** (scope S)
   - Description: Start a delayed job, kill Postgres, and record behaviour per REQ-ERR-09: both `/health` endpoints return 503, status writes retry then log `STATUS_WRITE_FAILED`; after Postgres returns, services recover and the job state is observed.
   - Acceptance: documented outcome matches REQ-ERR-09 or the difference is recorded as a finding with evidence (logs, timestamps).
   - Verify: `pytest tests/fault/test_kill_postgres.py -m fault`.
   - Deps: 4.1. Files: `tests/fault/test_kill_postgres.py`.
+  - Done notes: Postgres killed mid-job. Both /health answer 503, both recover without restarts, the job stays `processing` with no progress and no events, the next restart makes it INTERRUPTED: as specified. DIFFERENCE: no status-write retry or STATUS_WRITE_FAILED log in the SUT (job crashed and could not record failure 3 ms apart); recorded as a strict xfail. Your decision needed: implement the retry or change REQ-ERR-09. See RCA-001 finding 3.
 
 - [ ] **4.4 Restart analytics mid-job, and the RCA** (scope M)
   - Description: Kill the analytics container mid-job, restart it, and assert the startup sweep marks the job `INTERRUPTED` with no partial events. Write `docs/rca/RCA-001-*.md` covering tasks 4.2 to 4.4: for each finding, state whether the SUT behaved as specified or differed, with evidence and recommended action.

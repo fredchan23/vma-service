@@ -295,6 +295,7 @@ Done means all of these pass:
 Open:
 - Which ground-truth clips are truly exact? Measured in slice 1 (answered: only the lossless ones; see `docs/ground-truth-tiers.md`).
 - Resolved: a job still `queued` at restart is failed as `INTERRUPTED` by the startup sweep (decision from the user; REQ-ERR-08). Still open: upload temp files of interrupted and queued jobs survive a restart.
+- REQ-ERR-09 status-write retry: the SUT does not retry status writes or log `STATUS_WRITE_FAILED`; the first failed write ends the job thread (RCA-001 finding 3, strict xfail in `tests/fault/test_kill_postgres.py`). Implement the retry, or change the requirement?
 - Are the frozen sensitivity values acceptable after tuning (recorded under REQ-DET-02)?
 
 Resolved:
