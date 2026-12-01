@@ -236,11 +236,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 3.5. Files: `sut/docker-compose.fault.yml`, `tests/conftest.py`, `scripts/test.sh`.
   - Done notes: `sut/docker-compose.fault.yml` sets `PER_FRAME_DELAY_MS` default 100 on analytics. `scripts/test.sh fault` applies it and sets `VMA_FAULT_STACK=1`, which makes `helpers.compose` use both files; `test.sh fast` re-applies the normal file so a fault run does not leave slow jobs behind. New helpers `kill_service`, `restore_stack`, `service_logs`, `job_log_messages`, `wait_until_part_way` (all deadline waits); fixtures `fault_stack` (fails with a hint if the delay is 0) and `stack_intact` (restarts whatever a test killed). The shared `db` fixture now reconnects once, because killing Postgres breaks a long-lived connection. Found while here: my earlier commit b17ae73 failed the lint job (one line of ruff format), fixed in this change.
 
-- [ ] **4.2 Kill event store mid-job** (scope S)
+- [x] **4.2 Kill event store mid-job** (scope S)
   - Description: Start a delayed job, stop the event store, and assert the job ends `failed` with `STORE_UNAVAILABLE`, not hung, and no events stored.
   - Acceptance: job reaches `failed` within the retry budget; SQL shows zero events; analytics `/health` still 200.
   - Verify: `pytest tests/fault/test_kill_event_store.py -m fault`.
   - Deps: 4.1, 3.4. Files: `tests/fault/test_kill_event_store.py`.
+  - Done notes: four tests on a job killed part way through. Ends `failed`/`STORE_UNAVAILABLE`, four attempts with logged sleeps 1.00/2.00/4.00 s, zero events, analytics /health 200. First run measured 29.0 s from kill to failed (each attempt costs ~4 s of DNS failure on top of the sleeps), so the bound is backoff + 4 x STORE_TIMEOUT_S + clip remainder. See RCA-001 finding 1.
 
 - [ ] **4.3 Kill Postgres mid-job** (scope S)
   - Description: Start a delayed job, kill Postgres, and record behaviour per REQ-ERR-09: both `/health` endpoints return 503, status writes retry then log `STATUS_WRITE_FAILED`; after Postgres returns, services recover and the job state is observed.
