@@ -1,4 +1,4 @@
-"""Service restart (REQ-ERR-08): jobs left `processing` become failed/INTERRUPTED on startup.
+"""Service restart (REQ-ERR-08): jobs left `queued` or `processing` become failed/INTERRUPTED.
 
 Marked `fault` because it restarts the analytics container. The mid-job test slows the job down
 with PER_FRAME_DELAY_MS so there is a window to restart in, then restores the default container.
@@ -66,6 +66,18 @@ def test_processing_jobs_are_failed_as_interrupted_on_startup(
 
 
 @pytest.mark.req("REQ-ERR-08")
+def test_queued_jobs_are_failed_as_interrupted_on_startup(analytics, analytics_url, db, db_url_for):
+    waiting = seed(db_url_for, "queued")
+    assert row(db, waiting) == ("queued", None, False)
+
+    restart_analytics(analytics_url)
+
+    assert row(db, waiting) == ("failed", "INTERRUPTED", True)
+    body = analytics.get(f"/v1/jobs/{waiting}").json()
+    assert (body["status"], body["failure_code"]) == ("failed", "INTERRUPTED")
+
+
+@pytest.mark.req("REQ-ERR-08")
 def test_sweep_leaves_finished_jobs_alone(analytics_url, db, db_url_for):
     done = seed(db_url_for, "done")
     failed = seed(db_url_for, "failed", failure_code="DECODE_ERROR")
@@ -126,3 +138,30 @@ def test_restart_in_the_middle_of_a_real_job_marks_it_interrupted_with_no_events
     events = store.get("/v1/events", params={"job_id": job_id}).json()["events"]
     assert events == []
     assert row(db, job_id) == ("failed", "INTERRUPTED", True)
+
+
+@pytest.mark.req("REQ-ERR-08")
+def test_restart_fails_the_running_job_and_the_queued_ones_with_no_events(
+    analytics, analytics_url, db, store, default_analytics
+):
+    # One slot and 200 ms per frame: of three jobs, one is processing and two wait as queued.
+    compose(
+        "up", "-d", "--no-deps", "--force-recreate", "--wait", "analytics",
+        env={"PER_FRAME_DELAY_MS": "200", "MAX_CONCURRENT_JOBS": "1"},
+    )  # fmt: skip
+    job_ids = [upload(analytics, CLIP, "medium").json()["job_id"] for _ in range(3)]
+    wait_until(
+        lambda: sorted(analytics.get(f"/v1/jobs/{j}").json()["status"] for j in job_ids)
+        == ["processing", "queued", "queued"],
+        timeout_s=30,
+        description="one job processing and two queued",
+    )
+
+    restart_analytics(analytics_url)
+
+    for job_id in job_ids:
+        job = wait_for_job(analytics, job_id, timeout_s=30)
+        assert (job["status"], job["failure_code"]) == ("failed", "INTERRUPTED"), job_id
+        assert row(db, job_id) == ("failed", "INTERRUPTED", True)
+        events = store.get("/v1/events", params={"job_id": job_id}).json()["events"]
+        assert events == [], job_id

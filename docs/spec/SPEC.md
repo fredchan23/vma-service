@@ -133,7 +133,7 @@ Validation order on `POST /v1/jobs`: sensitivity (422), then streamed size check
 | REQ-ERR-05 | Invalid `sensitivity` or malformed job id | 422 |
 | REQ-ERR-06 | Truncated video (valid header, broken tail) | Job `failed`, `DECODE_ERROR`; no events stored. Detected by comparing `CAP_PROP_FRAME_COUNT` with frames actually read. |
 | REQ-ERR-07 | Event store unreachable | 3 retries (1 s, 2 s, 4 s, configurable), then job `failed`, `STORE_UNAVAILABLE` |
-| REQ-ERR-08 | Service restarts mid-job | On startup, jobs left in `processing` become `failed`, `INTERRUPTED` |
+| REQ-ERR-08 | Service restarts with jobs in flight | On startup, jobs left in `queued` or `processing` become `failed`, `INTERRUPTED`; no events are stored for them. Acceptance: with `MAX_CONCURRENT_JOBS=1` and a `PER_FRAME_DELAY_MS`, submit 3 jobs (1 processing, 2 queued), restart, and all 3 end `failed`/`INTERRUPTED` with no events. |
 | REQ-ERR-09 | Postgres down while a job runs | Status writes retry with backoff, then log `STATUS_WRITE_FAILED`. The job may remain `processing` until the next restart, when the startup sweep marks it `INTERRUPTED`. No periodic sweeper. |
 | REQ-ERR-10 | Clip exceeds 1080p or 60 s | 400 `UNSUPPORTED_FORMAT` (proposal; see open questions). "1080p" means long side <= 1920 and short side <= 1080 (so portrait 1080x1920 is accepted); duration is `frame_count / fps` and exactly 60 s is accepted. |
 
@@ -294,7 +294,7 @@ Done means all of these pass:
 
 Open:
 - Which ground-truth clips are truly exact? Measured in slice 1 (answered: only the lossless ones; see `docs/ground-truth-tiers.md`).
-- A job still `queued` when the analytics service restarts is never run: its queue entry lives in memory and the startup sweep (REQ-ERR-08) only handles `processing`, so it stays `queued` forever. Upload temp files of interrupted and queued jobs also survive a restart. Should the sweep also fail queued jobs (as `INTERRUPTED`), or should they be re-queued? Found in slice 3; currently unhandled.
+- Resolved: a job still `queued` at restart is failed as `INTERRUPTED` by the startup sweep (decision from the user; REQ-ERR-08). Still open: upload temp files of interrupted and queued jobs survive a restart.
 - Are the frozen sensitivity values acceptable after tuning (recorded under REQ-DET-02)?
 
 Resolved:
