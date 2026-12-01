@@ -250,15 +250,16 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 4.1. Files: `tests/fault/test_kill_postgres.py`.
   - Done notes: Postgres killed mid-job. Both /health answer 503, both recover without restarts, the job stays `processing` with no progress and no events, the next restart makes it INTERRUPTED: as specified. DIFFERENCE: no status-write retry or STATUS_WRITE_FAILED log in the SUT (job crashed and could not record failure 3 ms apart); recorded as a strict xfail. Your decision needed: implement the retry or change REQ-ERR-09. See RCA-001 finding 3.
 
-- [ ] **4.4 Restart analytics mid-job, and the RCA** (scope M)
+- [x] **4.4 Restart analytics mid-job, and the RCA** (scope M)
   - Description: Kill the analytics container mid-job, restart it, and assert the startup sweep marks the job `INTERRUPTED` with no partial events. Write `docs/rca/RCA-001-*.md` covering tasks 4.2 to 4.4: for each finding, state whether the SUT behaved as specified or differed, with evidence and recommended action.
   - Acceptance: restart test green; RCA exists, is short, and labels each finding as specified or differing.
   - Verify: `pytest tests/fault -m fault`; read the RCA once end to end.
   - Deps: 4.2, 4.3. Files: `tests/fault/test_restart_mid_job.py`, `docs/rca/RCA-001.md`.
+  - Done notes: SIGKILL of analytics mid-job leaves the row `processing`; after start it is `failed`/`INTERRUPTED`, 0 < frames < 60, no events, and new work succeeds. `docs/rca/RCA-001.md` written (4 findings, 3 as specified, 1 differs). Fault suite: 21 passed, 1 xfailed, about 6 min.
 
 ### Checkpoint 4 (after 4.1 to 4.4)
-- [ ] Stopping the event store mid-job ends the job `failed`, not hung
-- [ ] Postgres outage handled per REQ-ERR-09 and documented in the RCA
+- [x] Stopping the event store mid-job ends the job `failed`, not hung
+- [x] Postgres outage handled per REQ-ERR-09 and documented in the RCA
 - [ ] Fault job runs green in CI; any flaky test is understood, not just retried
 - [ ] Review with you before Slice 5
 
