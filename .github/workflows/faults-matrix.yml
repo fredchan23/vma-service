@@ -1,0 +1,92 @@
+name: Faults matrix
+
+# Found versus planted (REQ-FLT-02, REQ-FLT-03): plant one defect at a time (FAULTS=<flag>), run the
+# fast suite, and expect it to fail. A fault the suite does not notice is a gap in the tests.
+# With FAULTS empty the same suite must be green; that is the normal CI workflow, not repeated here.
+# Heavy (one stack and one suite run per flag), so it runs on pushes that change code or tests,
+# and on demand, not on pull requests.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sut/**"
+      - "tests/**"
+      - "scripts/**"
+      - ".github/workflows/faults-matrix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: faults-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.registry.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the flag names from the registry (the single source of truth)
+        id: registry
+        run: |
+          matrix=$(python3 -c "import json, sys; sys.path.insert(0, 'sut/analytics-service'); \
+          from app import faults; print(json.dumps(sorted(faults.REGISTRY)))")
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "planted faults: ${matrix}"
+
+  plant:
+    needs: flags
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        flag: ${{ fromJson(needs.flags.outputs.matrix) }}
+    name: plant ${{ matrix.flag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - run: bash scripts/setup.sh
+      - name: Run the fast suite with the fault on (fails the job if the suite stays green)
+        run: bash scripts/faults-matrix.sh "${{ matrix.flag }}"
+      - name: Upload the result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fault-result-${{ matrix.flag }}
+          path: reports/faults/${{ matrix.flag }}.*
+      - name: Tear down
+        if: always()
+        run: bash scripts/down.sh
+
+  score:
+    needs: plant
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fault-result-*
+          path: reports/faults
+          merge-multiple: true
+      - name: Score
+        run: |
+          python3 tests/tools/faults_score.py report reports/faults | tee reports/faults/score.md >> "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+      - name: Upload the score
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: faults-score
+          path: reports/faults/

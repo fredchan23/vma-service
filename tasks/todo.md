@@ -288,11 +288,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 5.1. Files: `app/runner.py`, `app/store_client.py`, `app/faults.py`.
   - Done notes: three pipeline flags: `drop-last-event` (runner), `retry-new-event-ids` (store client: a retry gets fresh event ids), `progress-not-updated` (no progress writes while running, only the final count). Same guard and comment style. Fast suite green with `FAULTS` empty.
 
-- [ ] **5.4 Matrix workflow, score and catalogue** (scope M)
+- [x] **5.4 Matrix workflow, score and catalogue** (scope M)
   - Description: `faults-matrix.yml` runs the fast suite once per flag and expects at least one failure; it computes found-versus-planted and publishes it. Only now write `docs/faults.md` and add the score to the README.
   - Acceptance: clean run green; each planted flag caught by at least one test (or recorded as a gap with a new test written from the spec, not from the flag).
   - Verify: workflow output shows N of N caught; `docs/faults.md` exists.
   - Deps: 5.2, 5.3. Files: `.github/workflows/faults-matrix.yml`, `docs/faults.md`, `README.md` (update).
+  - Done notes: `scripts/faults-matrix.sh` plants each flag (FAULTS env, recreating analytics), runs the fast suite with -x, records caught/missed with `tests/tools/faults_score.py` (unit tested; only pytest exit 1 counts as caught, a broken run counts as error). `.github/workflows/faults-matrix.yml` reads the flag names from the registry, runs one job per flag in parallel, then a score job writes the table to the job summary and an artifact and fails unless every flag is caught. It runs on pushes that touch sut/tests/scripts and on demand, not on pull requests. FIRST LOCAL RUN: 7 of 8 caught; `progress-not-updated` MISSED (nothing watched a job while it ran). Closed with a new test written from REQ-API-02 (`tests/api/test_progress.py`); rerun: 8 of 8. `docs/faults.md` written after the suite was green (REQ-FLT-03), README shows the score and a matrix badge. Limits are stated in the catalogue: 8 faults I chose myself is a small sample. Not yet verified: the workflow has not run on GitHub, and the README score is a number written by hand (the badge is the live part); Pages is not updated by this workflow.
 
 ### Checkpoint 5 (after 5.1 to 5.4)
 - [ ] With `FAULTS` empty CI is green; with each flag at least one test fails
