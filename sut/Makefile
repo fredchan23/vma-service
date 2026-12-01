@@ -1,7 +1,7 @@
 # Thin wrapper over the Bash scripts, which hold all the logic (they also run in Git Bash on Windows).
 # Run from the repo root:  make -C sut up | down | logs | healthcheck | test
 # Extra arguments for logs:  make -C sut logs ARGS="-f analytics"
-# Test mode (unit|fast|fault|all, default fast):  make -C sut test MODE=unit
+# Test mode (unit|fast|fault|ui|all, default fast):  make -C sut test MODE=unit
 
 SCRIPTS := ../scripts
 MODE ?= fast
