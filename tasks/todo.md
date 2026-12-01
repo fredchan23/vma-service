@@ -229,11 +229,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 4: Fault injection
 
-- [ ] **4.1 Docker helpers and fault stack** (scope S)
+- [x] **4.1 Docker helpers and fault stack** (scope S)
   - Description: `docker-compose.fault.yml` override sets `PER_FRAME_DELAY_MS` so jobs run long enough; helpers in `conftest.py` to stop, kill, start containers and wait for health; `test.sh fault` brings the fault stack up.
   - Acceptance: helpers have deadline-based waits (no sleeps); fault stack reaches healthy.
   - Verify: `bash scripts/test.sh fault` runs the probe from 0.7 on the new stack.
   - Deps: 3.5. Files: `sut/docker-compose.fault.yml`, `tests/conftest.py`, `scripts/test.sh`.
+  - Done notes: `sut/docker-compose.fault.yml` sets `PER_FRAME_DELAY_MS` default 100 on analytics. `scripts/test.sh fault` applies it and sets `VMA_FAULT_STACK=1`, which makes `helpers.compose` use both files; `test.sh fast` re-applies the normal file so a fault run does not leave slow jobs behind. New helpers `kill_service`, `restore_stack`, `service_logs`, `job_log_messages`, `wait_until_part_way` (all deadline waits); fixtures `fault_stack` (fails with a hint if the delay is 0) and `stack_intact` (restarts whatever a test killed). The shared `db` fixture now reconnects once, because killing Postgres breaks a long-lived connection. Found while here: my earlier commit b17ae73 failed the lint job (one line of ruff format), fixed in this change.
 
 - [ ] **4.2 Kill event store mid-job** (scope S)
   - Description: Start a delayed job, stop the event store, and assert the job ends `failed` with `STORE_UNAVAILABLE`, not hung, and no events stored.

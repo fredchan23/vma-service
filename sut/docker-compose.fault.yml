@@ -1,0 +1,8 @@
+# Fault-injection stack: the normal stack with jobs slowed down, so a 60-frame clip runs for about
+# 6 s and there is time to kill a container while a job is in flight.
+#   docker compose -f sut/docker-compose.yml -f sut/docker-compose.fault.yml up -d --wait
+# `bash scripts/test.sh fault` does this for you. PER_FRAME_DELAY_MS in the environment still wins.
+services:
+  analytics:
+    environment:
+      PER_FRAME_DELAY_MS: ${PER_FRAME_DELAY_MS:-100}

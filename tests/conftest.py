@@ -109,13 +109,69 @@ def db_url_for():
     return lambda role, password: _db_url(role, password)
 
 
+class ReconnectingDb:
+    """A read-only test_ro connection that reconnects once if Postgres was restarted under it.
+
+    Fault tests kill Postgres, which breaks a long-lived connection; this keeps the session-wide
+    `db` fixture usable afterwards. Autocommit, so each query sees the latest data.
+    """
+
+    def __init__(self, url: str) -> None:
+        self.url = url
+        self.conn = self._connect()
+
+    def _connect(self):
+        import psycopg
+
+        return psycopg.connect(self.url, autocommit=True)
+
+    def execute(self, query, params=None):
+        import psycopg
+
+        try:
+            return self.conn.execute(query, params)
+        except (psycopg.OperationalError, psycopg.InterfaceError):
+            self.conn = self._connect()
+            return self.conn.execute(query, params)
+
+    def close(self) -> None:
+        self.conn.close()
+
+
 @pytest.fixture(scope="session")
 def db():
-    """Read-only connection as test_ro, for SQL validation. Autocommit so each query is fresh."""
-    import psycopg
+    """Read-only connection as test_ro, for SQL validation."""
+    database = ReconnectingDb(_db_url("test_ro", "test_ro_dev"))
+    yield database
+    database.close()
 
-    with psycopg.connect(_db_url("test_ro", "test_ro_dev"), autocommit=True) as conn:
-        yield conn
+
+@pytest.fixture(scope="session")
+def fault_stack():
+    """The stack the kill tests need: up, and with jobs slowed down enough to catch mid-flight.
+
+    Run through `bash scripts/test.sh fault`, which starts the fault override. Started by hand
+    without it, the delay is 0 and a job ends before a container can be killed, so fail clearly.
+    """
+    from helpers import compose, restore_stack
+
+    restore_stack()
+    delay = compose("exec", "-T", "analytics", "printenv", "PER_FRAME_DELAY_MS").stdout.strip()
+    if not delay.isdigit() or int(delay) < 50:
+        pytest.fail(
+            f"PER_FRAME_DELAY_MS is {delay!r} in the analytics container; start the fault stack "
+            "with `bash scripts/test.sh fault` (it adds sut/docker-compose.fault.yml)"
+        )
+    return int(delay)
+
+
+@pytest.fixture
+def stack_intact(fault_stack):
+    """Whatever a fault test kills, start it again and wait for a healthy stack afterwards."""
+    from helpers import restore_stack
+
+    yield
+    restore_stack()
 
 
 @pytest.fixture(scope="session")

@@ -1,5 +1,6 @@
 """Plain helpers shared by tests (import with `from helpers import ...`)."""
 
+import json
 import os
 import subprocess
 import time
@@ -8,6 +9,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = "sut/docker-compose.yml"
+FAULT_COMPOSE_FILE = "sut/docker-compose.fault.yml"
+# `scripts/test.sh fault` sets this to "1" so every compose call here uses the fault stack too.
+USE_FAULT_STACK = os.environ.get("VMA_FAULT_STACK") == "1"
+COMPOSE_FILES = [COMPOSE_FILE, *([FAULT_COMPOSE_FILE] if USE_FAULT_STACK else [])]
 
 
 def wait_until[T](
@@ -40,13 +45,13 @@ def wait_until[T](
 def compose(
     *args: str, timeout_s: float = 120.0, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
-    """Run `docker compose -f sut/docker-compose.yml <args>` from the repo root.
+    """Run `docker compose -f sut/docker-compose.yml [-f fault override] <args>` from the repo root.
 
     `env` adds environment variables, which the compose file passes through to the containers
     (for example STORE_RETRIES); it applies to this one command.
     """
     return subprocess.run(
-        ["docker", "compose", "-f", COMPOSE_FILE, *args],
+        ["docker", "compose", *[a for f in COMPOSE_FILES for a in ("-f", f)], *args],
         cwd=REPO_ROOT,
         check=True,
         capture_output=True,
@@ -54,6 +59,36 @@ def compose(
         timeout=timeout_s,
         env={**os.environ, **(env or {})},
     )
+
+
+def kill_service(service: str) -> None:
+    """SIGKILL a container (no graceful shutdown), as a crash would."""
+    compose("kill", service)
+
+
+def restore_stack(timeout_s: float = 120.0) -> None:
+    """Start whatever is stopped and wait until every service reports healthy."""
+    compose("up", "-d", "--wait", "--wait-timeout", str(int(timeout_s)), timeout_s=timeout_s + 30)
+
+
+def service_logs(service: str) -> list[dict]:
+    """The service's structured (JSON) log lines so far, oldest first."""
+    out = compose("logs", "--no-log-prefix", service).stdout
+    return [json.loads(line) for line in out.splitlines() if line.startswith("{")]
+
+
+def job_log_messages(service: str, job_id: str) -> list[str]:
+    return [r.get("message", "") for r in service_logs(service) if r.get("job_id") == job_id]
+
+
+def wait_until_part_way(client, job_id: str, *, timeout_s: float = 30.0) -> dict:
+    """Wait until a job is `processing` with at least one frame done; returns its status body."""
+
+    def part_way():
+        body = client.get(f"/v1/jobs/{job_id}").json()
+        return body if body["status"] == "processing" and body["frames_processed"] > 0 else None
+
+    return wait_until(part_way, timeout_s=timeout_s, description=f"job {job_id} to be part way")
 
 
 CLIPS_DIR = REPO_ROOT / "tests" / "data" / "clips"
@@ -85,7 +120,6 @@ def wait_for_job(client, job_id: str, *, timeout_s: float = 30.0) -> dict:
 
 
 # --------------------------------------------------------------------------- ground truth
-import json  # noqa: E402
 
 DATA_DIR = REPO_ROOT / "tests" / "data"
 TIERS = json.loads((DATA_DIR / "tiers.json").read_text(encoding="utf-8"))

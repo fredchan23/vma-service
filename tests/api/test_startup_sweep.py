@@ -151,8 +151,10 @@ def test_restart_fails_the_running_job_and_the_queued_ones_with_no_events(
     )  # fmt: skip
     job_ids = [upload(analytics, CLIP, "medium").json()["job_id"] for _ in range(3)]
     wait_until(
-        lambda: sorted(analytics.get(f"/v1/jobs/{j}").json()["status"] for j in job_ids)
-        == ["processing", "queued", "queued"],
+        lambda: (
+            sorted(analytics.get(f"/v1/jobs/{j}").json()["status"] for j in job_ids)
+            == ["processing", "queued", "queued"]
+        ),
         timeout_s=30,
         description="one job processing and two queued",
     )
