@@ -96,6 +96,35 @@ jobs:
         if: always()
         run: bash scripts/down.sh
 
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - run: bash scripts/setup.sh
+      - run: bash scripts/up.sh
+      - name: Install Chromium for Playwright
+        run: .venv/bin/python -m playwright install --with-deps chromium
+      - name: UI tests (Playwright)
+        run: bash scripts/test.sh ui
+      - name: Collect service logs
+        if: always()
+        run: mkdir -p reports && bash scripts/logs.sh > reports/compose.log 2>&1 || true
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-ui
+          path: reports/
+      - name: Tear down
+        if: always()
+        run: bash scripts/down.sh
+
   # Publish the latest report to GitHub Pages after a push to main, even if tests failed:
   # a red report is more useful than a stale green one.
   pages:
@@ -103,7 +132,7 @@ jobs:
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
-    needs: [lint, fast, fault, ground-truth]
+    needs: [lint, fast, fault, ui, ground-truth]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -127,6 +156,10 @@ jobs:
         with:
           name: report-fault
           path: site/fault
+      - uses: actions/download-artifact@v8
+        with:
+          name: report-ui
+          path: site/ui
       - name: Build landing page
         run: |
           sed -e "s|__SHA__|${GITHUB_SHA}|g" \

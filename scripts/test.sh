@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Run the test suite and write HTML reports to reports/.
-# Usage: bash scripts/test.sh [unit|fast|fault|all] [extra pytest args]   (default: fast)
+# Usage: bash scripts/test.sh [unit|fast|fault|ui|all] [extra pytest args]   (default: fast)
 #   unit   tests/unit only; needs no running services
 #   fast   everything except fault-injection, UI and performance tests (starts the stack if needed)
 #   fault  fault-injection tests only, on the fault stack (kill containers; leaves it running)
+#   ui     Playwright browser tests of the results page (needs `playwright install chromium` once)
 #   all    fast, then fault
-# Performance (Locust) and UI (Playwright) runs have their own commands (see SPEC.md).
+# Performance (Locust) runs have their own command (see SPEC.md).
 set -euo pipefail
 
 export MSYS_NO_PATHCONV=1
@@ -35,6 +36,11 @@ run_unit()  { "$PY" -m pytest tests/unit $(html unit-report.html) "$@"; }
 # SQL tests drive containers, so they cannot contribute line coverage.
 COV=(--cov=app.detector --cov=app.presets --cov=app.video --cov-branch
      --cov-report=html:reports/coverage --cov-report=term)
+run_ui() {
+  ensure_stack
+  docker compose -f sut/docker-compose.yml up -d --wait
+  "$PY" -m pytest tests/ui $(html ui-report.html) "$@"
+}
 # A fault run leaves the slowed-down analytics container behind; go back to the normal config.
 run_fast() {
   ensure_stack
@@ -53,6 +59,7 @@ case "$mode" in
   unit)  run_unit "$@" ;;
   fast)  run_fast "$@" ;;
   fault) run_fault "$@" ;;
+  ui)    run_ui "$@" ;;
   all)   run_fast "$@"; run_fault "$@" ;;
-  *)     echo "usage: bash scripts/test.sh [unit|fast|fault|all] [pytest args]" >&2; exit 2 ;;
+  *)     echo "usage: bash scripts/test.sh [unit|fast|fault|ui|all] [pytest args]" >&2; exit 2 ;;
 esac

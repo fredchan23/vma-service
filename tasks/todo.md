@@ -326,17 +326,19 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 7: UI and README
 
-- [ ] **7.1 Results page** (scope S)
+- [x] **7.1 Results page** (scope S)
   - Description: `GET /ui/jobs/{id}` returns server-rendered HTML (plain Python, `html.escape`, no new dependency) showing status, failure code, and an events table.
   - Acceptance: done job shows events; failed job shows its failure code; unknown id shows a not-found state.
   - Verify: `pytest tests/api/test_ui_page.py`.
   - Deps: 2.4. Files: `app/ui.py`, `app/main.py`, `tests/api/test_ui_page.py`.
+  - Done notes: HTML is built in `app/ui_html.py` (pure functions, only `html.escape`; kept apart from the route in `app/ui.py` because the test venv cannot import the web stack, so the escaping and refresh tests run against the renderer directly). Every state has a `data-testid`: done (events table or an explicit no-events line), failed (failure code, no table), queued/processing (progress, meta refresh every 2 s), unknown or malformed id (HTML 404), database or store outage (HTML 503). The spec had no UI requirements, so I added REQ-UI-01 to 03 to `SPEC.md` first. 9 tests in `tests/api/test_ui_page.py`. Fast suite: 1302 passed.
 
-- [ ] **7.2 Playwright tests and CI job** (scope S)
+- [x] **7.2 Playwright tests and CI job** (scope S)
   - Description: Two Playwright tests (done job renders events; failed job renders failure code). CI job runs `playwright install --with-deps chromium` and uploads the report.
   - Acceptance: both tests green on CI; HTML report attached.
   - Verify: `pytest tests/ui --html=reports/ui-report.html --self-contained-html`.
   - Deps: 7.1. Files: `tests/ui/test_results_page.py`, `.github/workflows/ci.yml` (update).
+  - Done notes: two Playwright tests (done job: status, event count and frame/ms cells match the API; failed job: `DECODE_ERROR`, no table), found by `data-testid`. `bash scripts/test.sh ui` runs them and writes `reports/ui-report.html`. New `ui` job in `ci.yml` installs Chromium with `--with-deps`, uploads `report-ui`, and the Pages job now publishes it at `/ui/` (linked from the landing page). Both tests pass locally (2 passed, 16 s). NOT YET VERIFIED: the `ui` job has not run on GitHub, because nothing is pushed.
 
 - [ ] **7.3 README and portfolio polish** (scope S)
   - Description: README top: CI badge, link to report, link to RCA, found-versus-planted score, ground-truth tier table, how to run (`scripts/` and `make`). Note that UI tests use Playwright (job description named Selenium). SUT-level README covers run, config and API.
