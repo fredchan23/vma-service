@@ -355,8 +355,9 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 8: Stretch
 
-- [ ] **8.1 Schema checks on the service seam** (scope S)
+- [x] **8.1 Schema checks on the service seam** (scope S)
   - Description: One or two schema checks (for example, Schemathesis or JSON-schema assertions) on `POST /v1/events` and the analytics events response, to speak to the microservices line in the job description.
   - Acceptance: checks run in CI and pass; scope stays at two checks.
   - Verify: `pytest tests/api/test_schema_checks.py`.
   - Deps: 7.3. Files: `tests/api/test_schema_checks.py`, `tests/requirements.txt` (adds a dependency: ask first).
+  - Done notes: dependency approved by you: `jsonschema` 4.26.0 (plus its four pinned dependencies: attrs, jsonschema-specifications, referencing, rpds-py), test venv only. Two checks, both validating live traffic against the schema each service publishes at `/openapi.json` (not a copy in the tests): (1) events the analytics API returns, re-posted as a batch, validate against the store's `EventBatch` and the 201 against `BatchAccepted`; (2) the analytics events response validates against its `EventPage` and the store's GET against its own, and the two event lists are equal. Each check also confirms a deliberately broken body fails, so it cannot pass vacuously. Runs in the existing CI `fast` job (it is under `tests/api`). Not yet run on GitHub.
