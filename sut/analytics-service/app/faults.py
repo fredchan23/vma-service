@@ -11,7 +11,14 @@ defect, guarded by `enabled(name)` at the point where it changes behaviour (REQ-
 import os
 
 # name -> what the planted defect does. Flags are added by the tasks that plant them.
-REGISTRY: dict[str, str] = {}
+REGISTRY: dict[str, str] = {
+    # Detection (task 5.2)
+    "end-frame-off-by-one": "an event's end_frame is one past its last motion frame",
+    "ms-floor": "frame timestamps are floored instead of rounded half up",
+    "merge-gap-5": "segments merge across a gap of 5 frames instead of 4",
+    "bbox-first-frame-only": "an event's bbox is its first motion frame's boxes, not the union",
+    "threshold-off-by-one": "a pixel difference equal to the threshold counts as motion",
+}
 
 
 class UnknownFault(ValueError):

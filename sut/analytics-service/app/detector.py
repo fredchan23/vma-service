@@ -14,6 +14,8 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
+from app import faults
+
 BLUR_KERNEL = (5, 5)
 DILATE_KERNEL = np.ones((3, 3), dtype=np.uint8)
 DILATE_ITERATIONS = 2
@@ -48,6 +50,8 @@ def difference_mask(previous: np.ndarray, current: np.ndarray, threshold: int) -
     threshold is not motion; one above it is.
     """
     diff = cv2.absdiff(previous, current)
+    if faults.enabled("threshold-off-by-one"):  # planted defect, REQ-FLT-02
+        threshold -= 1
     _, mask = cv2.threshold(diff, threshold, 255, cv2.THRESH_BINARY)
     return cv2.dilate(mask, DILATE_KERNEL, iterations=DILATE_ITERATIONS)
 
@@ -105,10 +109,19 @@ def build_events(motion: Iterable[FrameMotion], merge_gap: int = MERGE_GAP) -> l
     events: list[Event] = []
     start = end = -1
     boxes: list[BBox] = []
+    first_boxes: tuple[BBox, ...] = ()
+
+    if faults.enabled("merge-gap-5"):  # planted defect, REQ-FLT-02
+        merge_gap = 5
 
     def close() -> None:
         if boxes:
-            events.append(Event(start, end, union_bbox(boxes)))
+            if faults.enabled("end-frame-off-by-one"):  # planted defect, REQ-FLT-02
+                events.append(Event(start, end + 1, union_bbox(boxes)))
+            elif faults.enabled("bbox-first-frame-only"):  # planted defect, REQ-FLT-02
+                events.append(Event(start, end, union_bbox(first_boxes)))
+            else:
+                events.append(Event(start, end, union_bbox(boxes)))
 
     for frame in motion:
         if not frame.is_motion:
@@ -118,6 +131,7 @@ def build_events(motion: Iterable[FrameMotion], merge_gap: int = MERGE_GAP) -> l
             boxes = []
         if not boxes:
             start = frame.index
+            first_boxes = frame.boxes
         end = frame.index
         boxes.extend(frame.boxes)
     close()
@@ -136,4 +150,6 @@ def frame_to_ms(frame: int, fps: float) -> int:
 
     A frame timestamp, not a duration, and never wall-clock time.
     """
+    if faults.enabled("ms-floor"):  # planted defect, REQ-FLT-02
+        return math.floor(frame * 1000 / fps)
     return math.floor(frame * 1000 / fps + 0.5)

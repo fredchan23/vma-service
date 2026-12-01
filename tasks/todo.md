@@ -274,11 +274,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 4.4 (suite is green). Files: `sut/analytics-service/app/faults.py`, `tests/unit/test_faults_registry.py`, `sut/docker-compose.yml` (update).
   - Done notes: `app/faults.py` holds the one registry (`REGISTRY`, name to description), `parse` (comma separated, trimmed, deduplicated, case sensitive, unknown names raise `UnknownFault` listing the known ones), `active()` (reads the environment on every call) and `enabled(name)` (asking about an unregistered name in code is an error too). `main.py` calls `faults.active()` at import, so `FAULTS=bogus` makes the container exit non-zero with the name in the traceback (a test starts a throwaway copy to check); an enabled fault logs a WARNING at startup. Compose passes `FAULTS` through, default empty.
 
-- [ ] **5.2 Detection faults** (scope S)
+- [x] **5.2 Detection faults** (scope S)
   - Description: Add flags such as off-by-one `end_frame`, wrong ms rounding, and merge gap 5. Each is a small guarded change, off by default. Do not read or edit the tests while planting.
   - Acceptance: with `FAULTS` empty the suite is unchanged and green; each flag changes output in the documented way.
   - Verify: `pytest tests/unit tests/api` with `FAULTS` empty stays green.
   - Deps: 5.1. Files: `app/detector.py`, `app/faults.py`.
+  - Done notes: five detection flags, each a guarded change with a `# planted defect, REQ-FLT-02` comment: `end-frame-off-by-one`, `ms-floor`, `merge-gap-5`, `bbox-first-frame-only`, `threshold-off-by-one`. I did not read or edit the tests while planting, but I wrote them, so I cannot claim I did not know them; the matrix result is the evidence that matters. Checked on the committed clips (not via the tests) that each flag changes output as documented. With `FAULTS` empty the fast suite stays green (1277 passed).
 
 - [ ] **5.3 Pipeline faults** (scope S)
   - Description: Add flags such as dropped last event, duplicate event on retry (idempotency bypassed), and `frames_processed` not updated.
