@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 
 import numpy as np
 
-from app import jobs_repo, store_client
+from app import faults, jobs_repo, store_client
 from app.detector import build_events, frame_to_ms, motion_frames
 from app.presets import get_preset
 from app.settings import get_settings
@@ -57,6 +57,8 @@ def _frames_with_progress(
         if delay_s > 0:
             time.sleep(delay_s)
         if reader.frames_read % every == 0:
+            if faults.enabled("progress-not-updated"):  # planted defect, REQ-FLT-02
+                continue
             jobs_repo.update_progress(job_id, reader.frames_read)
 
 
@@ -118,6 +120,8 @@ def _process(job_id: UUID, path: Path, sensitivity: str) -> int:
         ]
         frames_read = reader.frames_read
 
+    if faults.enabled("drop-last-event") and payload:  # planted defect, REQ-FLT-02
+        payload = payload[:-1]
     if payload:
         try:
             store_client.post_events(job_id, payload)

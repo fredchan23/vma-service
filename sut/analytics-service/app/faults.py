@@ -18,6 +18,10 @@ REGISTRY: dict[str, str] = {
     "merge-gap-5": "segments merge across a gap of 5 frames instead of 4",
     "bbox-first-frame-only": "an event's bbox is its first motion frame's boxes, not the union",
     "threshold-off-by-one": "a pixel difference equal to the threshold counts as motion",
+    # Pipeline (task 5.3)
+    "drop-last-event": "the last event of a job is never sent to the event store",
+    "retry-new-event-ids": "a retried post carries fresh event ids, bypassing idempotency",
+    "progress-not-updated": "frames_processed is not written while a job runs (only at the end)",
 }
 
 

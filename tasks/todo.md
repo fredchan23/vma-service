@@ -281,11 +281,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 5.1. Files: `app/detector.py`, `app/faults.py`.
   - Done notes: five detection flags, each a guarded change with a `# planted defect, REQ-FLT-02` comment: `end-frame-off-by-one`, `ms-floor`, `merge-gap-5`, `bbox-first-frame-only`, `threshold-off-by-one`. I did not read or edit the tests while planting, but I wrote them, so I cannot claim I did not know them; the matrix result is the evidence that matters. Checked on the committed clips (not via the tests) that each flag changes output as documented. With `FAULTS` empty the fast suite stays green (1277 passed).
 
-- [ ] **5.3 Pipeline faults** (scope S)
+- [x] **5.3 Pipeline faults** (scope S)
   - Description: Add flags such as dropped last event, duplicate event on retry (idempotency bypassed), and `frames_processed` not updated.
   - Acceptance: default behaviour unchanged; each flag documented in code comment pointing to REQ-FLT-02.
   - Verify: full fast suite green with `FAULTS` empty.
   - Deps: 5.1. Files: `app/runner.py`, `app/store_client.py`, `app/faults.py`.
+  - Done notes: three pipeline flags: `drop-last-event` (runner), `retry-new-event-ids` (store client: a retry gets fresh event ids), `progress-not-updated` (no progress writes while running, only the final count). Same guard and comment style. Fast suite green with `FAULTS` empty.
 
 - [ ] **5.4 Matrix workflow, score and catalogue** (scope M)
   - Description: `faults-matrix.yml` runs the fast suite once per flag and expects at least one failure; it computes found-versus-planted and publishes it. Only now write `docs/faults.md` and add the score to the README.

@@ -8,10 +8,11 @@ cannot create duplicates.
 import logging
 import time
 from collections.abc import Callable
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 
+from app import faults
 from app.detector import Event
 from app.settings import get_settings
 
@@ -70,6 +71,8 @@ def post_events(
     extra = {"job_id": str(job_id)}
 
     for attempt in range(1, attempts + 1):
+        if attempt > 1 and faults.enabled("retry-new-event-ids"):  # planted defect, REQ-FLT-02
+            body = {**body, "events": [{**e, "event_id": str(uuid4())} for e in events]}
         try:
             response = send(url, body, settings.store_timeout_s)
         except httpx.HTTPError as exc:
