@@ -34,6 +34,8 @@ services:
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
       STORE_RETRIES: ${STORE_RETRIES:-3}
       STORE_BACKOFF_BASE_S: ${STORE_BACKOFF_BASE_S:-1}
+      # Planted defects for the found-vs-planted score (REQ-FLT-01); empty means correct behaviour.
+      FAULTS: ${FAULTS:-}
     depends_on:
       postgres:
         condition: service_healthy

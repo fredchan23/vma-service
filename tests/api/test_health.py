@@ -102,3 +102,22 @@ def test_service_still_starts_when_the_startup_sweep_cannot_reach_the_database()
     finally:
         stop_service_copy(name)
     assert response.status_code == 503
+
+
+@pytest.mark.req("REQ-FLT-01")
+def test_an_unknown_fault_name_stops_the_analytics_container_at_startup():
+    """FAULTS=bogus must not start quietly: the container exits non-zero and says why."""
+    run = subprocess.run(
+        [
+            "docker", "run", "--rm", "--network", NETWORK,
+            "-e", "DATABASE_URL=postgresql://analytics_rw:analytics_rw_dev@postgres:5432/vma",
+            "-e", "FAULTS=bogus",
+            "vma-analytics",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )  # fmt: skip
+    assert run.returncode != 0
+    assert "bogus" in run.stderr

@@ -8,7 +8,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from app import jobs_repo
+from app import faults, jobs_repo
 from app.errors import install_error_handlers
 from app.logging import setup_logging
 from app.routes import router
@@ -18,6 +18,11 @@ from app.upload_limit import UploadLimitMiddleware
 settings = get_settings()
 setup_logging(settings.log_level)
 log = logging.getLogger("analytics-service")
+
+# An unknown FAULTS name raises here, at import, so the container exits instead of starting
+# as an unintended build (REQ-FLT-01).
+if faults.active():
+    log.warning("planted faults are ENABLED", extra={"faults": sorted(faults.active())})
 
 # Determinism (REQ-DET-08): a single OpenCV thread so results do not depend on core count.
 cv2.setNumThreads(1)

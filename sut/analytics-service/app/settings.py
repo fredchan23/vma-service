@@ -1,6 +1,6 @@
 """Analytics service settings. Everything comes from environment variables (REQ-OPS-02).
 
-Only the settings used so far are defined; FAULTS arrives with the task that uses it.
+FAULTS is read by `app.faults`, which owns its registry and validation.
 """
 
 import os

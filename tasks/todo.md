@@ -267,11 +267,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 5: Planted faults
 
-- [ ] **5.1 Faults registry** (scope S)
+- [x] **5.1 Faults registry** (scope S)
   - Description: `faults.py` parses `FAULTS`, validates names against a single registry, and fails startup loudly on unknown names. Empty means correct behaviour. Compose passes `FAULTS` through.
   - Acceptance: REQ-FLT-01 and REQ-FLT-02 (empty case) tests pass.
   - Verify: `pytest tests/unit/test_faults_registry.py`; start with `FAULTS=bogus` and the container exits non-zero.
   - Deps: 4.4 (suite is green). Files: `sut/analytics-service/app/faults.py`, `tests/unit/test_faults_registry.py`, `sut/docker-compose.yml` (update).
+  - Done notes: `app/faults.py` holds the one registry (`REGISTRY`, name to description), `parse` (comma separated, trimmed, deduplicated, case sensitive, unknown names raise `UnknownFault` listing the known ones), `active()` (reads the environment on every call) and `enabled(name)` (asking about an unregistered name in code is an error too). `main.py` calls `faults.active()` at import, so `FAULTS=bogus` makes the container exit non-zero with the name in the traceback (a test starts a throwaway copy to check); an enabled fault logs a WARNING at startup. Compose passes `FAULTS` through, default empty.
 
 - [ ] **5.2 Detection faults** (scope S)
   - Description: Add flags such as off-by-one `end_frame`, wrong ms rounding, and merge gap 5. Each is a small guarded change, off by default. Do not read or edit the tests while planting.
