@@ -304,17 +304,19 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
 
 ## Slice 6: Performance
 
-- [ ] **6.1 `/metrics`** (scope S)
+- [x] **6.1 `/metrics`** (scope S)
   - Description: Prometheus text endpoint on the analytics service: request count and latency histogram, jobs by status, frames processed (REQ-OPS-04).
   - Acceptance: endpoint returns 200 and counters move after a job.
   - Verify: `pytest tests/api/test_metrics.py`.
   - Deps: 3.6. Files: `app/metrics.py`, `app/main.py`, `tests/api/test_metrics.py`.
+  - Done notes: Prometheus text written by hand in `app/metrics.py` (no `prometheus_client`; same reasoning as the UI page, and the approved stack stays unchanged). Series: `vma_http_requests_total{method,path,status}`, `vma_http_request_duration_seconds` histogram, `vma_jobs_total{status}` (queued, done, failed), `vma_frames_processed_total`. Paths are route templates, and anything unmatched shares one `unmatched` label so scanners cannot grow the output. Values are in memory and reset on restart. Jobs and frames are counted in `runner.py`. 4 tests in `tests/api/test_metrics.py` (series present, counters move after a job, cumulative buckets, unmatched label). Fast suite: 1293 passed.
 
-- [ ] **6.2 Locust scenarios and workflow** (scope M)
+- [x] **6.2 Locust scenarios and workflow** (scope M)
   - Description: Locust user: upload clip, poll to `done`, fetch events. Include a 30 s 720p clip generated in `test-tools` for the real-time check, and a 4-user run. Separate `perf.yml` (manual and nightly) that publishes the HTML and a short numbers table; never gates CI.
   - Acceptance: 4 concurrent jobs complete without errors; throughput and latency numbers recorded in `docs/perf/`.
   - Verify: `locust -f tests/perf/locustfile.py --headless -u 4 -r 1 -t 60s --host http://localhost:8000 --html reports/perf.html`.
   - Deps: 6.1. Files: `tests/perf/locustfile.py`, `tests/data/generate_clips.py` (update), `.github/workflows/perf.yml`, `docs/perf/results.md`.
+  - Done notes: `generate_clips.py --perf` streams a 30 s, 720p, 30 fps H.264 clip (56 KB, `tests/data/perf/`, recorded under `perf_clips` in the manifest; not a ground-truth clip, so not in expected.json or the tiers). Locust user: upload, poll to done, fetch events; 3 in 4 jobs use the small clip, 1 in 4 the 720p clip; each job also fires a pseudo-request so end-to-end time shows in the report; a summary JSON is written on stop. `scripts/perf.sh` runs Locust in a container on the compose network, because **the Windows host blocks gevent's DLL (Application Control policy)**, so Locust cannot run on the host here; I did not work around the policy. `perf.yml` (nightly and manual, outside ci.yml) uses that script, writes the table to the job summary, uploads the HTML, and turns errors into a warning rather than a failure. LOCAL RUN, 4 users, 60 s: 117 jobs, 0 failures; 720p clip median 4.26 s, worst 5.9 s against 30 s. Limits are in `docs/perf/results.md` (one run, shared laptop, easy synthetic clips, 4 equals MAX_CONCURRENT_JOBS so it says nothing about breaking point). Not yet verified: `perf.yml` has not run on GitHub.
 
 ### Checkpoint 6 (after 6.1 to 6.2)
 - [ ] Perf numbers published; no errors at 4 concurrent jobs

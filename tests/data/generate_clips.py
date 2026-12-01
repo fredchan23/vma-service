@@ -6,6 +6,8 @@ run. Regenerating is a deliberate act: the committed clips are the test input, a
 call this tool.
 
   python tests/data/generate_clips.py           write clips, expected.json, manifest.json
+  python tests/data/generate_clips.py --perf    write only the 30 s 720p performance clip into
+                                                tests/data/perf/ and record it in manifest.json
   python tests/data/generate_clips.py --verify  regenerate the lossless clips in a temp dir and
                                                 compare decoded-frame hashes with manifest.json;
                                                 a difference is a warning, not a failure
@@ -159,6 +161,53 @@ def generate(out_dir: Path, clips: list[dict], only_lossless: bool = False) -> d
     return manifest
 
 
+PERF_DIR = DATA_DIR / "perf"
+PERF_CLIP = {
+    "name": "realtime_720p_30s.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "frames": 900,
+}
+# Frame ranges (inclusive) in which the box moves; the rest is still background.
+PERF_MOTION = [(30, 220), (400, 560), (700, 850)]
+
+
+def generate_perf_clip(out_dir: Path) -> dict:
+    """A 30 s, 720p, 30 fps lossy H.264 clip for the real-time check.
+
+    Frames are streamed to ffmpeg one at a time: 900 frames at 720p would be 2.4 GB in memory.
+    The content is not a ground-truth clip (no oracle expectations); only its size and length
+    matter, so it never appears in expected.json or the tier table.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    clip = PERF_CLIP
+    path = out_dir / clip["name"]
+    size = f"{clip['width']}x{clip['height']}"
+    fps = str(clip["fps"])
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", size, "-framerate", fps, "-i", "-",
+        *CODECS["h264-crf23"][1], "-r", fps, *BITEXACT, str(path),
+    ]  # fmt: skip
+    box, y = 80, (clip["height"] - 80) // 2
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
+        for index in range(clip["frames"]):
+            frame = np.full((clip["height"], clip["width"], 3), BACKGROUND, dtype=np.uint8)
+            for first, last in PERF_MOTION:
+                if first <= index <= last:
+                    x = 100 + 4 * (index - first)
+                    frame[y : y + box, x : x + box] = BOX_COLOUR
+            proc.stdin.write(frame.tobytes())
+        proc.stdin.close()
+    if proc.returncode:
+        raise SystemExit(f"ffmpeg failed with exit code {proc.returncode}")
+    info = {"sha256": sha256(path), "bytes": path.stat().st_size, **probe(path)}
+    if info["decoded_frames"] != clip["frames"]:
+        raise SystemExit(f"{clip['name']}: decoded {info['decoded_frames']} of {clip['frames']}")
+    return {clip["name"]: {**{k: clip[k] for k in ("width", "height", "fps")}, **info}}
+
+
 def dump(data: dict) -> str:
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
 
@@ -193,10 +242,19 @@ def verify(clips: list[dict]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--perf", action="store_true")
     args = parser.parse_args()
 
     version = Path("/opt/ffmpeg-version.txt").read_text(encoding="utf-8").strip()
     print(f"generator: {version}; OpenCV {cv2.__version__}")
+
+    if args.perf:
+        manifest_path = DATA_DIR / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["perf_clips"] = generate_perf_clip(PERF_DIR)
+        manifest_path.write_text(dump(manifest), encoding="utf-8", newline="\n")
+        print(f"wrote {PERF_DIR / PERF_CLIP['name']}")
+        return 0
 
     clips = expected.load_clips()
     bad = {c["id"]: p for c in clips if (p := expected.geometry_problems(c))}

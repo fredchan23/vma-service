@@ -1,0 +1,50 @@
+name: Performance
+
+# Latency and throughput with Locust (SPEC "Performance"). Numbers are published, never gated:
+# this workflow is not part of ci.yml, does not run on pushes or pull requests, and a slow or
+# failing request shows up in the table and as a warning instead of blocking anything.
+# Runs nightly and on demand.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      users:
+        description: "Concurrent users"
+        default: "4"
+      run_time:
+        description: "Run time (Locust format, for example 60s)"
+        default: "60s"
+
+permissions:
+  contents: read
+
+jobs:
+  locust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/up.sh
+      - name: Locust run (in a container on the compose network)
+        run: bash scripts/perf.sh "${{ inputs.users || '4' }}" "${{ inputs.run_time || '60s' }}"
+      - name: Publish the numbers
+        if: always()
+        run: |
+          if [ -f reports/perf-summary.json ]; then
+            python3 tests/perf/summary_table.py >> "$GITHUB_STEP_SUMMARY"
+            failed=$(python3 -c "import json; s = json.load(open('reports/perf-summary.json')); print(s['request_failures'] + s['jobs_failed'])")
+            if [ "$failed" != "0" ]; then
+              echo "::warning title=Performance run had errors::${failed} failed requests or jobs; see the summary"
+            fi
+          fi
+      - name: Upload the HTML report and summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-report
+          path: reports/perf*
+      - name: Tear down
+        if: always()
+        run: bash scripts/down.sh

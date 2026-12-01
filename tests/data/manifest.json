@@ -613,5 +613,17 @@
     }
   },
   "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
-  "opencv": "4.14.0"
+  "opencv": "4.14.0",
+  "perf_clips": {
+    "realtime_720p_30s.mp4": {
+      "bytes": 56141,
+      "decoded_fps": 30.0,
+      "decoded_frames": 900,
+      "fps": 30,
+      "frames_sha256": "2b2946c2b4822acaf29315d6c69a8038b940d320d0769ca144acb4ccd8d5f8cb",
+      "height": 720,
+      "sha256": "ebea3531a0d844bdc7efe71b338dcd20865aa2e8bf5e15e440a7d58d83304cb8",
+      "width": 1280
+    }
+  }
 }
