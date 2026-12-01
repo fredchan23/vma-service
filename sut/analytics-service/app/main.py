@@ -6,11 +6,12 @@ from contextlib import asynccontextmanager
 import cv2
 import psycopg
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app import faults, jobs_repo
 from app.errors import install_error_handlers
 from app.logging import setup_logging
+from app.metrics import CONTENT_TYPE, METRICS, MetricsMiddleware
 from app.routes import router
 from app.settings import get_settings
 from app.upload_limit import UploadLimitMiddleware
@@ -51,6 +52,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Analytics Service", version="0.2.0", lifespan=lifespan)
 install_error_handlers(app)
 app.add_middleware(UploadLimitMiddleware, path="/v1/jobs")
+app.add_middleware(MetricsMiddleware)  # added last, so outermost: it also sees the 413s
 app.include_router(router)
 
 
@@ -74,3 +76,9 @@ def health() -> JSONResponse:
             },
         )
     return JSONResponse(status_code=200, content={"status": "ok", "database": "ok"})
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics() -> PlainTextResponse:
+    """Prometheus text exposition (REQ-OPS-04)."""
+    return PlainTextResponse(METRICS.render(), media_type=CONTENT_TYPE)

@@ -18,6 +18,7 @@ import numpy as np
 
 from app import faults, jobs_repo, store_client
 from app.detector import build_events, frame_to_ms, motion_frames
+from app.metrics import METRICS
 from app.presets import get_preset
 from app.settings import get_settings
 from app.video import VideoOpenError, VideoReader
@@ -44,6 +45,7 @@ def _executor() -> ThreadPoolExecutor:
 
 def submit(job_id: UUID, path: Path, sensitivity: str) -> None:
     """Queue a job for background processing."""
+    METRICS.job("queued")
     _executor().submit(run_job, job_id, path, sensitivity)
 
 
@@ -71,6 +73,8 @@ def run_job(job_id: UUID, path: Path, sensitivity: str) -> None:
         log.info("job started", extra={**extra, "sensitivity": sensitivity})
         frames_read = _process(job_id, path, sensitivity)
         jobs_repo.mark_done(job_id, frames_read)
+        METRICS.job("done")
+        METRICS.frames(frames_read)
         log.info("job done", extra={**extra, "frames_processed": frames_read})
     except JobFailure as failure:
         log.warning(
@@ -85,6 +89,7 @@ def run_job(job_id: UUID, path: Path, sensitivity: str) -> None:
 
 
 def _record_failure(job_id: UUID, code: str) -> None:
+    METRICS.job("failed")
     try:
         jobs_repo.mark_failed(job_id, code)
     except Exception:
