@@ -158,6 +158,14 @@ Validation order on `POST /v1/jobs`: sensitivity (422), then streamed size check
 | REQ-OPS-05 | `docker compose up --wait` brings both services and Postgres healthy within 60 s. |
 | REQ-OPS-06 | Inputs: MP4 (H.264) and AVI (MJPEG), up to 1080p, up to 60 s. |
 
+### Results page
+
+| ID | Requirement |
+| --- | --- |
+| REQ-UI-01 | `GET /ui/jobs/{job_id}` on the analytics service returns server-rendered HTML (200) showing the job's status, and for a `done` job a table of its events (frames, timestamps, bbox) or an explicit "no events" line. All dynamic text is HTML-escaped. |
+| REQ-UI-02 | A `failed` job renders an error state that shows its `failure_code`, and no events table. A `queued` or `processing` job shows its progress and refreshes itself. |
+| REQ-UI-03 | An unknown or malformed job id renders a not-found state with status 404 (HTML, not the JSON error body). |
+
 ### Planted faults
 
 | ID | Requirement |

@@ -14,6 +14,7 @@ from app.logging import setup_logging
 from app.metrics import CONTENT_TYPE, METRICS, MetricsMiddleware
 from app.routes import router
 from app.settings import get_settings
+from app.ui import router as ui_router
 from app.upload_limit import UploadLimitMiddleware
 
 settings = get_settings()
@@ -54,6 +55,7 @@ install_error_handlers(app)
 app.add_middleware(UploadLimitMiddleware, path="/v1/jobs")
 app.add_middleware(MetricsMiddleware)  # added last, so outermost: it also sees the 413s
 app.include_router(router)
+app.include_router(ui_router)
 
 
 @app.get("/health")
