@@ -340,11 +340,12 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Deps: 7.1. Files: `tests/ui/test_results_page.py`, `.github/workflows/ci.yml` (update).
   - Done notes: two Playwright tests (done job: status, event count and frame/ms cells match the API; failed job: `DECODE_ERROR`, no table), found by `data-testid`. `bash scripts/test.sh ui` runs them and writes `reports/ui-report.html`. New `ui` job in `ci.yml` installs Chromium with `--with-deps`, uploads `report-ui`, and the Pages job now publishes it at `/ui/` (linked from the landing page). Both tests pass locally (2 passed, 16 s). NOT YET VERIFIED: the `ui` job has not run on GitHub, because nothing is pushed.
 
-- [ ] **7.3 README and portfolio polish** (scope S)
+- [x] **7.3 README and portfolio polish** (scope S)
   - Description: README top: CI badge, link to report, link to RCA, found-versus-planted score, ground-truth tier table, how to run (`scripts/` and `make`). Note that UI tests use Playwright (job description named Selenium). SUT-level README covers run, config and API.
   - Acceptance: a reviewer reaches the report and RCA within two clicks.
   - Verify: ask one other person to find both from the README.
   - Deps: 5.4, 6.2, 7.2. Files: `README.md`, `sut/README.md`.
+  - Done notes: README has the badges, a start-here table (Pages report, RCA, faults score, perf, spec, tiers: all one click from the top), tier table (13 exact, 25 tolerant, 0 failing), test-layer table, run commands, and the Playwright-for-Selenium note. `sut/README.md` covers run, use, configuration. The Makefile is `sut/Makefile` (`make -C sut ...`), so the README says that. NOT DONE: the acceptance check (ask one other person to find the report and RCA from the README) needs you. Pages links assume the first Pages deploy has happened.
 
 ### Checkpoint 7 (after 7.1 to 7.3)
 - [ ] All acceptance criteria in the spec are met
