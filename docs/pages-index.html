@@ -5,14 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Motion Analytics: test reports</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
-  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
-  .meta { color: #666; font-size: 0.9rem; margin-top: 0; }
-  @media (prefers-color-scheme: dark) { .meta { color: #aaa; } }
-  ul { padding-left: 1.2rem; }
-  li { margin: 0.6rem 0; }
-  .note { font-size: 0.9rem; opacity: 0.8; display: block; }
+  :root {
+    color-scheme: light dark;
+    --muted: #5b6470; --line: #d0d7de; --soft: #f6f8fa; --accent: #0b5cad;
+    --ok: #1a7f37; --warn: #9a6700;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --muted: #9aa4b2; --line: #3a424d; --soft: #1b2027; --accent: #6cb2ff; --ok: #56d364; --warn: #e3b341; }
+  }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 56rem; margin: 2.5rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.25rem; margin: 2.4rem 0 .6rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+  a { color: var(--accent); }
+  p, li { max-width: 46rem; }
+  .meta, .note { color: var(--muted); font-size: .9rem; }
+  .meta { margin-top: 0; }
+  .lede { font-size: 1.1rem; margin: 1rem 0; }
+  nav { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 1rem 0 0; font-size: .95rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: .6rem 0; }
+  th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { background: var(--soft); padding: .05em .3em; border-radius: 3px; font-size: .92em; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; margin: .8rem 0; }
+  .box { flex: 1 1 11rem; border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; background: var(--soft); }
+  .box strong { display: block; }
+  .box span { font-size: .88rem; color: var(--muted); }
+  .arrow { align-self: center; color: var(--muted); font-size: 1.3rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem; margin: .8rem 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; }
+  .card b { display: block; font-size: 1.3rem; }
+  .reports li { margin: .9rem 0; }
+  .reports a { font-weight: 600; }
+  ul, ol { padding-left: 1.2rem; }
+  @media (max-width: 40rem) {
+    .arrow { display: none; }
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { border: 1px solid var(--line); border-radius: 8px; margin: .6rem 0; }
+    td { border: 0; padding: .25rem .7rem; }
+    td:first-child { background: var(--soft); border-radius: 8px 8px 0 0; padding-top: .4rem; }
+  }
 </style>
 </head>
 <body>
@@ -24,27 +58,174 @@
   <a href="https://github.com/fredchan23/vma-service">repository</a>
 </p>
 
-<ul>
+<p class="lede">
+  This page is the output of an automated test run against a small web service that finds motion in video
+  clips. The service is a made-up system whose only purpose is to be tested: the tests, and how they were
+  designed, are the point of the project.
+</p>
+
+<nav>
+  <a href="#sut">The system under test</a>
+  <a href="#tests">What is tested</a>
+  <a href="#truth">How tests know the right answer</a>
+  <a href="#faults">Do the tests catch bugs?</a>
+  <a href="#reports">The reports</a>
+  <a href="#limits">Limits</a>
+</nav>
+
+<h2 id="sut">The system under test</h2>
+<p>
+  You upload a short video. The service looks for movement and returns a list of <strong>motion
+  events</strong>: for each stretch of movement, when it started and ended and the box on screen that
+  contains it. It runs as three containers and has an API and a small web interface.
+</p>
+
+<div class="flow" role="img" aria-label="Flow: client to analytics service to event store to Postgres">
+  <div class="box"><strong>Client</strong><span>API call or the upload page at <code>/ui</code></span></div>
+  <div class="arrow">→</div>
+  <div class="box"><strong>Analytics service</strong><span>Accepts the upload, checks it, runs OpenCV motion detection in the background, tracks the job</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><strong>Event store</strong><span>Receives the finished events in one batch and serves them back</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><strong>PostgreSQL</strong><span>One database. The analytics service owns the jobs table; the event store owns the events table</span></div>
+</div>
+
+<h3>What it does with a clip</h3>
+<ol>
+  <li><strong>Accept or reject.</strong> Only MP4 (H.264) or AVI (MJPEG), up to 1080p, 60 seconds and 50 MB are
+      accepted. An empty file, a file that is not a video, a corrupt or unsupported one, or one over a limit is
+      refused with a specific error code and no job is created.</li>
+  <li><strong>Analyse.</strong> Each frame is compared with the one before it. Pixels that changed by more than
+      a threshold, in an area big enough to matter, count as motion. A <em>sensitivity</em> setting (low,
+      medium, high) chooses the threshold and the minimum area.</li>
+  <li><strong>Group into events.</strong> A continuous run of motion frames is one event. A pause of up to 4 still
+      frames is bridged; a longer pause starts a new event. Times come from the frame number and the clip's
+      frame rate, never from the clock, so the same clip always gives the same events.</li>
+  <li><strong>Store.</strong> Events are written once, at the end. If the job fails part-way, no partial events
+      are left behind.</li>
+</ol>
+
+<h3>What can go wrong, by design</h3>
+<p>
+  Every abnormal case has a defined result that the tests check: a truncated video ends the job as
+  <code>failed</code> with <code>DECODE_ERROR</code>; if the event store is unreachable the service retries
+  three times (1, 2 and 4 seconds) and then fails the job with <code>STORE_UNAVAILABLE</code>; if the service is
+  restarted mid-job, the job becomes <code>failed</code> with <code>INTERRUPTED</code>; up to four jobs run at
+  once and extra ones wait as <code>queued</code>.
+</p>
+
+<h2 id="tests">What is tested</h2>
+<p>
+  Every test is tied to a numbered requirement (for example <code>REQ-DET-05</code>) in the
+  <a href="https://github.com/fredchan23/vma-service/blob/main/docs/spec/SPEC.md">specification</a>. The suite
+  refuses to run if a test has no requirement or names one that does not exist, so each line of the reports
+  can be traced back to a stated behaviour.
+</p>
+<table>
+  <thead><tr><th>Layer</th><th>What it checks</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Unit (white-box)</strong></td>
+        <td>The detector, presets and video reader on their own, with exact inputs and no services running.</td>
+        <td>A pixel difference equal to the threshold is not motion; one more is.</td></tr>
+    <tr><td><strong>API (black-box)</strong></td>
+        <td>The public HTTP interface against the running stack: success paths, the full error table, size and
+            format boundaries, concurrency, progress reporting.</td>
+        <td>A file one byte over 50 MB gets <code>413 FILE_TOO_LARGE</code> and creates no job.</td></tr>
+    <tr><td><strong>SQL</strong></td>
+        <td>The database itself, read through a read-only account: stored rows against the API, role privileges,
+            no partial events.</td>
+        <td>Each service can write only its own table.</td></tr>
+    <tr><td><strong>Fault injection</strong></td>
+        <td>Kills containers mid-job and checks the system recovers or fails cleanly rather than hanging.</td>
+        <td>Stop the event store during a job: the job ends <code>failed</code>, no events stored.</td></tr>
+    <tr><td><strong>UI (Playwright)</strong></td>
+        <td>A real browser on the upload page and the results page: upload a clip, watch progress, read the
+            events or the error.</td>
+        <td>Upload a file that is not a video: the page stays put and shows the error code.</td></tr>
+    <tr><td><strong>Planted faults</strong></td>
+        <td>Checks the tests themselves: known bugs are switched on one at a time and the suite must fail.</td>
+        <td>See below.</td></tr>
+    <tr><td><strong>Performance</strong></td>
+        <td>Throughput and latency under load (Locust). Published, never used to pass or fail a build.</td>
+        <td>Four concurrent users, a 30-second 720p clip processed several times faster than real time.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="truth">How the tests know the right answer</h2>
+<p>
+  Testing a detector needs to know what the right answer is. The test clips are <strong>generated, not
+  filmed</strong>: a box is drawn moving between chosen frames, so the true start and end of each event is known
+  before the detector runs. An independent program (the "oracle") works out the expected events, and the
+  service is then measured against them.
+</p>
+<div class="cards">
+  <div class="card"><b>38</b>generated test clips</div>
+  <div class="card"><b>13 exact</b>lossless clips: frames and times must match with zero tolerance</div>
+  <div class="card"><b>25 tolerant</b>lossy clips: every boundary within 2 frames</div>
+</div>
+<p class="note">CI re-measures the clips and fails if these counts would change.</p>
+
+<h2 id="faults">Do the tests catch bugs?</h2>
+<p>
+  Passing tests only mean something if they would fail when the software is wrong. So eight realistic bugs were
+  planted in the service, each switched on by a flag and off by default, for example an event's end frame one
+  too high, timestamps rounded the wrong way, or the last event never sent to the store. The suite was run once
+  per bug and had to fail each time.
+</p>
+<p>
+  <strong>Result: 8 of 8 caught.</strong> One bug (progress never being updated while a job runs) passed on the
+  first run because nothing observed a job while it was running. A new test closed that gap. Eight is a small
+  sample, so this shows the suite is not blind to these kinds of bug, not that none remain. The
+  <a href="https://github.com/fredchan23/vma-service/blob/main/docs/faults.md">fault catalogue</a> lists each
+  one and which test caught it first.
+</p>
+
+<h2 id="reports">The reports</h2>
+<p>Each run of the test suite produces these. Open them in this order if you are new to the project.</p>
+<ul class="reports">
   <li>
     <a href="report.html">Fast suite report</a>
-    <span class="note">Unit, API and SQL tests, grouped by requirement ID. Generated with pytest-html.</span>
-  </li>
-  <li>
-    <a href="coverage/index.html">Detector coverage (line and branch)</a>
-    <span class="note">White-box coverage of the pure detector, presets and video reader.</span>
-  </li>
-  <li>
-    <a href="fault/fault-report.html">Fault-injection report</a>
-    <span class="note">Tests that kill containers and check recovery.</span>
+    <span class="note"><br>Unit, API and SQL tests. Each row shows the test name, its <em>Requirement</em> ID, the
+      result and how long it took. Sort or filter by outcome at the top; expand a failed row for the assertion and
+      the captured output. Start here.</span>
   </li>
   <li>
     <a href="ui/ui-report.html">UI report (Playwright)</a>
-    <span class="note">Browser tests of the results page.</span>
+    <span class="note"><br>The browser tests of the upload and results pages, in the same format.</span>
+  </li>
+  <li>
+    <a href="fault/fault-report.html">Fault-injection report</a>
+    <span class="note"><br>The tests that kill containers and check recovery. Slower than the others by design.</span>
+  </li>
+  <li>
+    <a href="coverage/index.html">Detector coverage (line and branch)</a>
+    <span class="note"><br>Which lines and branches of the detection code the unit tests actually execute. Red
+      lines were never run. It covers the detector, presets and video reader only; the API and SQL tests drive
+      containers, so they cannot add line coverage.</span>
   </li>
   <li>
     <a href="compose.log">Service logs from the fast run</a>
-    <span class="note">JSON log lines from all three containers.</span>
+    <span class="note"><br>The raw JSON log lines from all three containers, one line per event, each carrying
+      the job ID. Useful for tracing what the service did during a failing test.</span>
   </li>
+</ul>
+<p>
+  More: <a href="https://github.com/fredchan23/vma-service/blob/main/docs/rca/RCA-001.md">root-cause analysis of
+  the container-kill tests</a> ·
+  <a href="https://github.com/fredchan23/vma-service/blob/main/docs/perf/results.md">performance numbers</a> ·
+  <a href="https://github.com/fredchan23/vma-service/blob/main/docs/ground-truth-tiers.md">ground-truth tiers per clip</a> ·
+  <a href="https://github.com/fredchan23/vma-service/blob/main/README.md">README</a>
+</p>
+
+<h2 id="limits">Limits to keep in mind</h2>
+<ul>
+  <li>The clips are synthetic: a flat background and a moving box. That makes the right answer certain, but real
+      footage is noisier and harder than anything here.</li>
+  <li>The service is a test subject, not a product. It has no authentication and does not scale beyond one
+      machine.</li>
+  <li>The planted-fault score comes from eight bugs chosen by the author. It is evidence, not proof.</li>
+  <li>The report for a commit is published even when tests fail, so a red report here is expected behaviour,
+      not an error in the page.</li>
 </ul>
 </body>
 </html>
