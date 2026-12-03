@@ -208,3 +208,12 @@ def test_finished_job_pages_have_no_progress_bar(analytics):
     response = analytics.get(f"/ui/jobs/{job_id}")
 
     assert 'data-testid="progress"' not in response.text
+
+
+@pytest.mark.req("REQ-UI-04")
+def test_upload_page_has_a_guide_to_input_and_result():
+    html = render_upload()
+
+    assert 'data-testid="guide"' in html
+    for text in ("MP4 (H.264)", "60 seconds", "50 MB", "Sensitivity", "Start frame", "failed"):
+        assert text in html

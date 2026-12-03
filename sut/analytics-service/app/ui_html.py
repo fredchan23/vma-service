@@ -73,6 +73,43 @@ def page(title: str, body: str, *, refresh: bool = False) -> str:
     )
 
 
+GUIDE = """
+<section data-testid="guide">
+<h2>How to use this page</h2>
+<h3>Input</h3>
+<ul>
+<li><strong>Video:</strong> MP4 (H.264) or AVI (MJPEG), up to 1080p, up to 60 seconds and
+50 MB (the default size limit).</li>
+<li><strong>Sensitivity:</strong> how small or faint a movement counts as motion.
+<em>low</em> reports only large, clear movement; <em>medium</em> (default) is the balanced
+setting; <em>high</em> also reports small or subtle movement, so it finds more events.</li>
+</ul>
+<h3>What happens</h3>
+<ol>
+<li>Press <strong>Analyse</strong>. The clip is checked and, if accepted, you are taken to the
+job page.</li>
+<li>The job page shows the status (queued, processing, done or failed) and a progress bar of
+frames analysed. It refreshes itself every couple of seconds.</li>
+<li>When the status is <em>done</em>, the page lists the motion events found.</li>
+</ol>
+<h3>Reading the result</h3>
+<ul>
+<li>Each event is one continuous stretch of motion. <em>Start frame</em> and <em>End frame</em>
+count from 0; <em>Start ms</em> and <em>End ms</em> are the same moments in milliseconds
+from the start of the clip.</li>
+<li><em>x, y, w, h</em> is the box (in pixels, from the top-left corner) that contains all the
+movement in that event.</li>
+<li>"No motion was detected" means the clip was analysed but nothing passed the chosen
+sensitivity. Try <em>high</em>.</li>
+<li><em>failed</em> shows a code, for example DECODE_ERROR when the file is damaged part-way
+through.</li>
+<li>If the clip is rejected up front, this page stays open and shows the reason, for example
+UNSUPPORTED_FORMAT or FILE_TOO_LARGE.</li>
+</ul>
+</section>
+"""
+
+
 def render_upload() -> str:
     """The upload form (REQ-UI-04)."""
     options = "".join(
@@ -89,6 +126,7 @@ def render_upload() -> str:
         '<br><button id="submit" type="submit" data-testid="submit">Analyse</button>'
         "</form>"
         '<div id="upload-error" class="error" data-testid="upload-error" role="alert" hidden></div>'
+        f"{GUIDE}"
         f"<script>{UPLOAD_SCRIPT}</script>"
     )
     return page("Upload a clip", body)
