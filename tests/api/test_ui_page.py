@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 from helpers import REPO_ROOT, upload, wait_for_job
 
-from app.ui_html import render_job
+from app.ui_html import render_job, render_upload
 
 CLIP = "gap_greater_than_4__h264-lossless.mp4"  # two events
 QUIET_CLIP = "detected_at_high_only__h264-lossless.mp4"  # no events at low
@@ -144,3 +144,67 @@ def test_stored_values_are_escaped_in_the_page():
 
     assert "<img" not in html
     assert "&lt;img" in html
+
+
+@pytest.mark.req("REQ-UI-04")
+def test_upload_page_is_html_with_a_form_for_the_public_api(analytics):
+    response = analytics.get("/ui")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    for testid in ("file", "sensitivity", "submit", "upload-error"):
+        assert f'data-testid="{testid}"' in response.text
+    assert 'type="file" name="file"' in response.text
+    assert "/v1/jobs" in response.text
+
+
+@pytest.mark.req("REQ-UI-04")
+def test_upload_page_offers_exactly_the_three_sensitivities_with_medium_selected():
+    html = render_upload()
+
+    options = re.findall(r'<option value="(\w+)"( selected)?>', html)
+    assert [value for value, _ in options] == ["low", "medium", "high"]
+    assert [value for value, selected in options if selected] == ["medium"]
+
+
+@pytest.mark.req("REQ-UI-05")
+def test_processing_job_shows_frames_done_of_total():
+    page_job = job(
+        job_id=uuid.uuid4(), status="processing", sensitivity="medium", frames_processed=12
+    )
+
+    html = render_job(page_job, frame_count=60)
+
+    assert re.search(r'<progress data-testid="progress" value="12" max="60">', html)
+    assert text_of(html, "progress-text") == "12 of 60 frames"
+
+
+@pytest.mark.req("REQ-UI-05")
+def test_progress_is_indeterminate_when_queued_or_total_unknown():
+    for status, total in (("queued", 60), ("processing", None)):
+        page_job = job(job_id=uuid.uuid4(), status=status, sensitivity="medium", frames_processed=0)
+
+        html = render_job(page_job, frame_count=total)
+
+        assert '<progress data-testid="progress"></progress>' in html
+        assert 'data-testid="progress-text"' not in html
+
+
+@pytest.mark.req("REQ-UI-05")
+def test_progress_never_exceeds_the_total():
+    page_job = job(
+        job_id=uuid.uuid4(), status="processing", sensitivity="medium", frames_processed=75
+    )
+
+    html = render_job(page_job, frame_count=60)
+
+    assert 'value="60" max="60"' in html
+
+
+@pytest.mark.req("REQ-UI-05")
+def test_finished_job_pages_have_no_progress_bar(analytics):
+    job_id = finished_job(analytics, CLIP, "medium")
+
+    response = analytics.get(f"/ui/jobs/{job_id}")
+
+    assert 'data-testid="progress"' not in response.text

@@ -49,12 +49,25 @@ def mark_processing(job_id: UUID) -> None:
         conn.execute("UPDATE analytics.jobs SET status = 'processing' WHERE id = %s", (job_id,))
 
 
-def set_media_info(job_id: UUID, fps: float, width: int, height: int) -> None:
+def set_media_info(job_id: UUID, fps: float, width: int, height: int, frame_count: int) -> None:
     with _connect() as conn:
         conn.execute(
-            "UPDATE analytics.jobs SET fps = %s, width = %s, height = %s WHERE id = %s",
-            (fps, width, height, job_id),
+            "UPDATE analytics.jobs SET fps = %s, width = %s, height = %s, frame_count = %s "
+            "WHERE id = %s",
+            (fps, width, height, frame_count, job_id),
         )
+
+
+def get_frame_count(job_id: UUID) -> int | None:
+    """Frames the container header claims, for the progress bar; None until the job starts.
+
+    Kept out of JobStatus so the public API response does not change (REQ-UI-05).
+    """
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT frame_count FROM analytics.jobs WHERE id = %s", (job_id,)
+        ).fetchone()
+    return row[0] if row else None
 
 
 def update_progress(job_id: UUID, frames_processed: int) -> None:

@@ -21,8 +21,15 @@ curl http://127.0.0.1:8000/v1/jobs/<job_id>                                     
 curl http://127.0.0.1:8000/v1/jobs/<job_id>/events?limit=50&offset=0            # once the job is done
 ```
 
-Open `http://127.0.0.1:8000/ui/jobs/<job_id>` in a browser for the same result as a page. Other
-endpoints: `/metrics` (Prometheus text) and `/docs` (OpenAPI, on both services).
+Or use a browser: open `http://127.0.0.1:8000/ui`, pick a clip and a sensitivity, and press Analyse.
+The page posts to `POST /v1/jobs`, then moves to `/ui/jobs/<job_id>`, which shows a progress bar
+(frames processed of the total) while the job runs and the events table when it is done. A rejected
+upload stays on the form and shows the API's error code. The results page also works on its own for
+any job id. To see the bar move on a short demo clip, start the stack with `PER_FRAME_DELAY_MS=50`.
+Other endpoints: `/metrics` (Prometheus text) and `/docs` (OpenAPI, on both services).
+
+The brief listed a front end as out of scope; these two pages are a small, server-rendered extension
+(REQ-UI-01 to 05). They add no dependencies and do not change the API.
 
 Input: MP4 (H.264) or AVI (MJPEG), up to 1080p and 60 s. `sensitivity` is `low`, `medium` (default) or
 `high`. Every error has the body `{"error": {"code": "...", "message": "..."}}`. The full error table

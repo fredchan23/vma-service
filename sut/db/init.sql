@@ -34,6 +34,7 @@ CREATE TABLE analytics.jobs (
     width             integer,
     height            integer,
     frames_processed  integer          NOT NULL DEFAULT 0 CHECK (frames_processed >= 0),
+    frame_count       integer,  -- container header's claim; only the results page's progress bar reads it
     failure_code      text,
     created_at        timestamptz      NOT NULL DEFAULT now(),
     finished_at       timestamptz

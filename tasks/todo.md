@@ -361,3 +361,14 @@ Plan: `tasks/plan.md`. Spec: `docs/spec/SPEC.md`. Write the test (or the ground-
   - Verify: `pytest tests/api/test_schema_checks.py`.
   - Deps: 7.3. Files: `tests/api/test_schema_checks.py`, `tests/requirements.txt` (adds a dependency: ask first).
   - Done notes: dependency approved by you: `jsonschema` 4.26.0 (plus its four pinned dependencies: attrs, jsonschema-specifications, referencing, rpds-py), test venv only. Two checks, both validating live traffic against the schema each service publishes at `/openapi.json` (not a copy in the tests): (1) events the analytics API returns, re-posted as a batch, validate against the store's `EventBatch` and the 201 against `BatchAccepted`; (2) the analytics events response validates against its `EventPage` and the store's GET against its own, and the two event lists are equal. Each check also confirms a deliberately broken body fails, so it cannot pass vacuously. Runs in the existing CI `fast` job (it is under `tests/api`). Not yet run on GitHub.
+
+---
+
+## Slice 9: Upload page and live progress (extension)
+
+- [~] **9.1 Upload page `/ui`, progress bar on the job page** (scope M)
+  - Description: server-rendered upload form that posts to `POST /v1/jobs` and moves to the results page; progress bar (frames processed of total) while a job runs. New REQ-UI-04 and REQ-UI-05; the brief's "front end out of scope" is relaxed for these two pages only.
+  - Acceptance: a clip uploaded through the page ends on the results page with its events; rejected uploads show the API error code and stay on the form; a slowed job shows a bar that advances; the public API response is unchanged.
+  - Verify: `bash scripts/test.sh fast` and `bash scripts/test.sh ui` (after `down -v`, because `analytics.jobs` gains a `frame_count` column).
+  - Files: `ui.py`, `ui_html.py`, `jobs_repo.py`, `runner.py`, `sut/db/init.sql`, `docs/spec/SPEC.md`, READMEs, `tests/api/test_ui_page.py`, `tests/ui/test_upload_page.py`.
+  - Done notes: code, spec and tests written; ruff clean; unit suite (594) and the renderer-only UI tests pass. Run against a fresh stack (`down -v`): `tests/api/test_ui_page.py` 15 passed and `tests/ui` 8 passed (incl. upload and progress in Chromium). The rest of `fast` (SQL and DB-fixture tests) could not run on this machine: Application Control blocks the psycopg DLL, so run it in CI.

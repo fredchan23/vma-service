@@ -43,7 +43,7 @@ Measured against the committed clips; CI re-measures them and fails if the table
 | Black-box API, error table, boundaries, concurrency | `tests/api` | `bash scripts/test.sh fast` |
 | SQL validation (three-way event check, role privileges, no partial events) | `tests/sql` | `bash scripts/test.sh fast` |
 | Fault injection (kill the event store, kill Postgres, restart mid-job) | `tests/fault` | `bash scripts/test.sh fault` |
-| UI: results page in a real browser | `tests/ui` | `bash scripts/test.sh ui` |
+| UI: upload page, progress bar and results page in a real browser | `tests/ui` | `bash scripts/test.sh ui` |
 | Planted faults, one flag at a time | `scripts/faults-matrix.sh` | `bash scripts/faults-matrix.sh` |
 | Performance (Locust, published, never gates CI) | `tests/perf` | `bash scripts/perf.sh` |
 

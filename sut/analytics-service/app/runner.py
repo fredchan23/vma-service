@@ -105,7 +105,9 @@ def _process(job_id: UUID, path: Path, sensitivity: str) -> int:
         raise JobFailure("INVALID_MEDIA", str(exc)) from exc
 
     with reader_cm as reader:
-        jobs_repo.set_media_info(job_id, reader.fps, reader.width, reader.height)
+        jobs_repo.set_media_info(
+            job_id, reader.fps, reader.width, reader.height, reader.frame_count
+        )
         frames = _frames_with_progress(reader, job_id, settings.per_frame_delay_ms / 1000)
         motion = motion_frames(frames, threshold=preset.threshold, min_area=preset.min_area)
         events = build_events(motion)
